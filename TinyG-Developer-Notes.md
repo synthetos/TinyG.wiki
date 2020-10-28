@@ -72,7 +72,11 @@ Here's a useful link: http://www.avrfreaks.net/index.php?name=PNphpBB2&file=view
 To use Studio4 to program TinyG see [Programming TinyG with the Atmel AVRISP mkii Programmer](https://github.com/synthetos/TinyG/wiki/Programming-TinyG-with-the-Atmel-AVRISP-Mkii-Programmer)
 
 ### Set up AtmelStudio6
-Download and go through the Studio6 install process. We are using Atmel Studio 6.1 sp2 at this point. Click on the tinyg.atsln file to start the project. A clean build should leave tinyg.hex in the /Debug directory.
+You can find the AtmelStudio downloads here. It seems the toolchain is already included:
+
+https://www.microchip.com/mplab/avr-support/avr-and-sam-downloads-archive
+
+Download and go through the Studio6 install process. We are using Atmel Studio 6.1 sp2 at this point. Click on the tinyg.atsln file to start the project. Dismiss the setup wizard that appears on the first start. A clean build should leave tinyg.hex in the /Debug directory.
 
 To use Studio6 to program TinyG see [Programming TinyG with the Atmel AVRISP mkii Programmer](https://github.com/synthetos/TinyG/wiki/Programming-TinyG-with-the-Atmel-AVRISP-Mkii-Programmer)
 
