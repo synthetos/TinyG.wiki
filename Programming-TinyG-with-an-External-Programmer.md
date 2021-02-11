@@ -59,6 +59,13 @@ These instructions use Atmel Studio from versions 6.1 and up.  Programming the T
 
 ### AVRDUDE with AVRISP2
 
+## From Linux
+The bootloader can be installed directly from the Linux command line with:
+
+```avrdude -c avrispmkII -p x192a3 -U flash:w:xboot.hex```
+
+The parameters specify the AVR ISP mk2 programmer, the Xmega192a3 mcu and the bootloader hex file to be flashed on it.
+
 ## Fuses
 Select the Fuses from the programmer dialog and hit PROGRAM when you are done. You want the following settings. Studio 4 and Studio 6.1 values are the same, they just call them slightly different things.
 
