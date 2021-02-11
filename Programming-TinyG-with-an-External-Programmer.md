@@ -64,7 +64,39 @@ The bootloader can be installed directly from the Linux command line with:
 
 ```avrdude -c avrispmkII -p x192a3 -U flash:w:xboot.hex```
 
-The parameters specify the AVR ISP mk2 programmer, the Xmega192a3 mcu and the bootloader hex file to be flashed on it.
+The parameters specify the AVR ISP mk2 programmer, the Xmega192a3 device and the bootloader hex file to be flashed on it.
+
+After correct flashing the spindle direction LED starts flashing. Expected output:
+
+```
+avrdude: AVR device initialized and ready to accept instructions
+
+Reading | ################################################## | 100% 0.00s
+
+avrdude: Device signature = 0x1e9744 (probably x192a3u)
+avrdude: NOTE: Programmer supports page erase for Xmega devices.
+         Each page will be erased before programming it, but no chip erase is performed.
+         To disable page erases, specify the -D option; for a chip-erase, use the -e option.
+avrdude: reading input file "xboot.hex"
+avrdude: input file xboot.hex auto detected as Intel Hex
+avrdude: writing flash (200828 bytes):
+
+Writing | ################################################## | 100% 0.00s
+
+avrdude: 200828 bytes of flash written
+avrdude: verifying flash memory against xboot.hex:
+avrdude: load data flash data from input file xboot.hex:
+avrdude: input file xboot.hex auto detected as Intel Hex
+avrdude: input file xboot.hex contains 200828 bytes
+avrdude: reading on-chip flash data:
+
+Reading | ################################################## | 100% 0.00s
+
+avrdude: verifying ...
+avrdude: 200828 bytes of flash verified
+
+avrdude done.  Thank you.
+```
 
 ## Fuses
 Select the Fuses from the programmer dialog and hit PROGRAM when you are done. You want the following settings. Studio 4 and Studio 6.1 values are the same, they just call them slightly different things.
