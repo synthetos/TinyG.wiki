@@ -64,10 +64,10 @@ M6 | | Change tool | No operation at this time
 M7 | | Mist coolant on | Note that mist and flood share the same Coolant ON/OFF pin
 M8 | | Flood coolant on | Note that mist and flood share the same Coolant ON/OFF pin
 M9 | | All coolant off | Note that mist and flood share the same Coolant ON/OFF pin
-M114 | | Get current position | Report the current coordinates
-M115 | | Get Firmware | Report the current firmware, version and capabilities
-M201.3 | _axes_ | Set axes jerk | Set transient axis jerk rate 
-M400 | | Finish moves | Wait for current moves to finish
+[M114](#m114-get-current-position) | | Get current position | Report the current coordinates
+[M115](#m115-get-firmware-version-and-capabilities) | | Get Firmware | Report the current firmware, version and capabilities
+[M201.3](#m2013-set-jerk) | _axes_ | Set axes jerk | Set transient axis jerk rate 
+[M400](#m400-wait-for-current-moves-to-finish) | | Finish moves | Wait for current moves to finish
 
  Other | Parameter |Command | Description
 ------|-----------|--------|-------------
@@ -153,6 +153,7 @@ Example:
 `M201.3 X90000 Z10000`
 
 Watch a video of how this is useful for the [OpenPnP](https://openpnp.org/) software:
+
 https://youtu.be/6SBDApObbz0
 
 ## M400 Wait for current moves to finish
