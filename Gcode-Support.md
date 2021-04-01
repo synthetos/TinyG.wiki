@@ -64,6 +64,10 @@ M6 | | Change tool | No operation at this time
 M7 | | Mist coolant on | Note that mist and flood share the same Coolant ON/OFF pin
 M8 | | Flood coolant on | Note that mist and flood share the same Coolant ON/OFF pin
 M9 | | All coolant off | Note that mist and flood share the same Coolant ON/OFF pin
+M114 | | Get current position | Report the current coordinates
+M115 | | Get Firmware | Report the current firmware, version and capabilities
+M201.3 | _axes_ | Set axes jerk | Set transient axis jerk rate 
+M400 | | Finish moves | Wait for current moves to finish
 
  Other | Parameter |Command | Description
 ------|-----------|--------|-------------
@@ -120,6 +124,49 @@ program END (M2, M30) performs the following actions:
 * Motion mode is canceled like G80 (not set to G1)
 * Coolant is turned off (like M9)
 * Default INCHES or MM units mode is restored ($gun)
+
+## M114 Get current Position
+
+Reports the current target position. 
+
+Example:
+
+`M114`
+
+`X:100.0000 Y:0.0000 Z:0.0000 A:0.0000 B:0.0000 C:0.0000`
+
+## M115 Get Firmware, Version and Capabilities
+Reports the firmware, version and capabilities as many other controllers do. This allows Gcode generating software connected to an initially unknown controller to automatically detect it and adapt itself accordingly. Gcode generating software can then provide a "Plug-and-Play" experience to the user.
+
+Example:
+
+`M115`
+
+`FIRMWARE_NAME:TinyG, FIRMWARE_URL:https%3A//github.com/synthetos/TinyG, FIRMWARE_VERSION:0.97, FIRMWARE_BUILD:440.21, HARDWARE_PLATFORM:1.00, HARDWARE_VERSION:8.00`
+
+## M201.3 Set jerk
+
+Sets the jerk of one or more axes transiently. Axis jerk rates are given in units **per second³** in order to remain compatible to analogous [`M201`](https://www.reprap.org/wiki/G-code#M201:_Set_max_acceleration) commands on other controllers. The jerk rates are internally converted to TinyG's km per minute³ rate. Note, `$xjm`, `$yjm` etc. remain unaffected by the transient setting.
+
+Example:
+
+`M201.3 X90000 Z10000`
+
+Watch a video of how this is useful for the [OpenPnP](https://openpnp.org/) software:
+https://youtu.be/6SBDApObbz0
+
+## M400 Wait for current moves to finish
+Some Gcode generating application (e.g. [OpenPnP](https://openpnp.org/)) need to interact in real-time with the machine. One example: A camera is moved to a location, then Computer Vision is used. Obviously, the application needs to know when the camera has arrived, before it can take a picture.  
+
+`M400` blocks all further command processing, until the move buffers have drained. The acknowledgement "tinyg ok>" is only reported once this has happened. The application can therefore synchronize itself efficiently with TinyG.  
+
+Example:
+
+```
+G1 X100
+M400   ; wait for the move to complete
+M114   ; only now report the position
+```
 
 ## Gcode Comments
  * Comments start with a '(' char or alternately a semicolon ';'
