@@ -9,7 +9,7 @@ If you have an older firmware version:
 <br>
 This page describes how configuration works in text mode from the [Command Line](TinyG-Command-Line). All configs on this page are also accessible in [JSON mode](JSON-Operation). Well almost. Those few commands that apply to only one mode or the other are noted.
 
-**Note: If you are scripting or otherwise automating settings see [Scripting Settings]()**
+**Note: If you are scripting or otherwise automating settings see [Scripting Settings](scripting-settings)**
 
 # Summary / Cheat Sheet
 Connect to the TinyG USB at 115,200 baud.
