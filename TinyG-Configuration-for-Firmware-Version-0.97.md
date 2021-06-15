@@ -136,7 +136,7 @@ These $configs invoke reports and functions
 Command | Description | Notes
 --------|-------------|-------
 [$sr](#sr---status-report) | Request status report | SR also sets status report format in JSON mode
-[$qr]#qr---queue-report) | Request queue report |
+[$qr](#qr---queue-report) | Request queue report |
 [$qf](#qf---queue-flush) | Flush planner queue | Used with '!' feedhold for jogging, probes and other sequences. Usage: {"qf":1}
 [$md](Power-Management) | Disable motors | Unpower all motors
 [$me](Power-Management) | Energize motors | Energize all motors with timeout in seconds
