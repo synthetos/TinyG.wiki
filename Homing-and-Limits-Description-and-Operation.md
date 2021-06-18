@@ -56,7 +56,7 @@ Two 3.3v outputs are made available for opto-coupled and other powered switch op
 ### Switch Wiring
 To connect a switch to an input pin simply wire the switch across the ground and the input. This applies to both normally open (NO) and normally closed (NC) switches. Either NO or NC switches may be used, but all switches must be of the same type. We recommend using NC switches for better noise immunity to prevent false firings.
 
-Wire a single switch to each axis that will be part of homing. Homing requires each switch to be independent - i.e. you cannot run switches for multiple exes to a single switch input. The following configuration is typical for most milling machines and 3D printers:
+Wire a single switch to each axis that will be part of homing. Homing requires each switch to be independent - i.e. you cannot run switches for multiple axes to a single switch input. The following configuration is typical for most milling machines and 3D printers:
 
 Pin  | Function    | Position on machine
 -----|-------------|-------------------------
