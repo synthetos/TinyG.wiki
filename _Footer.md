@@ -1,1 +1,1 @@
--
+-How are you supposed to accomplish these computations "real time" on a machine that does not have an FPU, on an Anemic ATXmega 192 Processor which needs to parse indeterminant length JSON Strings, convert strings to floats and floats to ints all without an FPU?
