@@ -60,6 +60,8 @@ G94 | | Cancel inverse feedrate mode |
 
 _Build 449: any other G code, including G95, is rejected with status 131. M48, M49, M50 and M51 are rejected with status 132, and any other unlisted M code also returns 132._
 
+_Build 449 (E150): a code with a decimal point runs only if it is one of the listed sub-codes (G28.1-G28.4, G30.1, G38.2, G43.1, G61.1, G90.1, G91.1, G92.1-G92.3, M201.3), written with exactly one significant decimal digit (`G92.10` is G92.1; `G92.19`, `G28.01` are not). Any other dotted code is rejected (131 for G, 132 for M) instead of running as its whole number: earlier builds ran `G59.1`-`G59.3` as G59, `M3.1` as M3 and `M30.1` as M30. A G or M number written with an exponent is also rejected._
+
  Mcode | Parameter |Command | Description
 ------|-----------|--------|-------------
 M0 | | Program stop | _Build 449: the stop is queued; when it is reached the machine holds (`stat` 3) and stays there until a `~` cycle start is received._
