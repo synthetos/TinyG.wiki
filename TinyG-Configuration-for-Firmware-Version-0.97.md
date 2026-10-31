@@ -32,10 +32,10 @@ _Please note: In TinyG the motor travel settings are independent of each other. 
 
 Setting | Description | Notes
 --------|-------------|-----------------------------
-[$1ma](#1ma---map-motor-to-axis) | Motor mapping to axis | Configures the axis to which this motor is connected (for Cartesian machines) Typically: $1ma=0, $2ma=1, $3ma=2, $4ma=3 to map motors 1-4 to X,Y,Z,A, respectively
+[$1ma](#1ma---map-motor-to-axis) | Motor mapping to axis | Configures the axis to which this motor is connected (for Cartesian machines) Typically: $1ma=0, $2ma=1, $3ma=2, $4ma=3 to map motors 1-4 to X,Y,Z,A, respectively. Build 449: 0-5 (X-C); larger values fail with status 110
 [$1sa](#1sa---step-angle-for-the-motor) | Step angle | Motor parameter indicating the angle traveled per whole step. Typical setting is $1sa=1.8 for 1.8 degrees per step (200 steps per revolution)
 [$1tr](#1tr---travel-per-revolution) | Travel per revolution | How far the mapped axis moves per motor revolution. E.g 2.54mm for a 10 TPI screw axis
-[$1mi](#1mi---microsteps) | Microsteps | Microsteps per whole step. TinyG uses 1,2,4 and 8. Other values are accepted but warned
+[$1mi](#1mi---microsteps) | Microsteps | Microsteps per whole step. TinyG uses 1,2,4 and 8. Other values are accepted but warned. Build 449: reported as an integer; cannot be changed while the steppers are busy (status 106)
 [$1po](#1po---polarity) | Polarity | Set polarity for proper movement of the axis. 0=clockwise rotation, 1=counterclockwise - although these are dependent on your motor wiring, and axis movement is dependent on the mechanical system.
 [$1pm](Power-Management) | Power management mode | 0=motor disabled, 1=motor always on, 2=motor on when in cycle, 3=motor on only when moving
 [$1pl](#1pm---power-management-mode) | Power level (ARM only) | 0.000=no power to steppers, 1.00=max power to steppers
@@ -53,9 +53,9 @@ Setting | Description | Notes
 [$xjm](#xjm---jerk-maximum) | Jerk maximum | Main parameter for acceleration management (Note: takes the place of a max acceleration value)
 [$xjh](#xjh---jerk-homing) | Jerk Homing | Jerk used during homing operations. (found on axes XYZA only)
 [$xjd](#xjd---junction-deviation) | Junction deviation | Sets the theoretical radius For cornering control. Larger values yield faster cornering, but more corner jerk.
-[$ara](#ara---radius-value) | Radius setting | An artificial radius to convert incoming linear values to degrees. Found on rotational axes (ABC) only.
-[$xsn](#homing-settings) | Minimum switch mode | 0=disabled, 1=homing-only, 2=limit-only, 3=homing-and-limit (XYZA only)
-[$xsx](#homing-settings) | Maximum switch mode | 0=disabled, 1=homing-only, 2=limit-only, 3=homing-and-limit (XYZA only)
+[$ara](#ara---radius-value) | Radius setting | An artificial radius to convert incoming linear values to degrees. Found on rotational axes (ABC) only. Build 449: `$ara` is a length and follows G20/G21; the other A, B and C values (vm, fr, tn, tm, jm, jh, jd, sv, lv, lb, zb) are in degrees and are not converted by G20/G21.
+[$xsn](#homing-settings) | Minimum switch mode | 0=disabled, 1=homing-only, 2=limit-only, 3=homing-and-limit, 4=probe (build 449; see [Probing](Probing-Description-and-Operation)) (XYZA only)
+[$xsx](#homing-settings) | Maximum switch mode | 0=disabled, 1=homing-only, 2=limit-only, 3=homing-and-limit, 4=probe (build 449) (XYZA only)
 [$xsv](#homing-settings) | Search velocity | Homing speed during search phase (drive to switch) (XYZA only)
 [$xlv](#homing-settings) | Latch velocity | Homing speed during latch phase (drive off switch) (XYZA only)
 [$xlb](#homing-settings) | Latch backoff | Maximum distance to back off switch during latch phase (drive off switch) (XYZA only)
@@ -98,7 +98,11 @@ Setting | Description | Notes
 [$ja](#ja---junction-acceleration) | Junction acceleration | Global cornering acceleration value
 [$ct](#ct---chordal-tolerance) | Chordal tolerance | Sets precision of arc drawing. Trades off precision for max arc draw rate
 [$st](#st---switch-type) | Switch type | 0=NO, 1=NC
-[$mt](#mt---motor-power-timeout) | Motor disable timeout | Number of seconds before motor power is automatically released. Maximum value is 40 million.
+[$mt](#mt---motor-power-timeout) | Motor disable timeout | Number of seconds before motor power is automatically released. Maximum value is 40 million. Build 449: values are clamped to 0.1 - 4294967 seconds and the clamped value is returned
+[$spep](#build-449-additions) | Spindle enable polarity | Build 449. 0=active low, 1=active high (default 1)
+[$spdp](#build-449-additions) | Spindle direction polarity | Build 449. 0=clockwise is low, 1=clockwise is high (default 0)
+[$prbp](Probing-Description-and-Operation) | Probe input polarity | Build 449. 0=normally open (default), 1=normally closed; independent of $st
+[$os](#build-449-additions) | Optional stop enable | Build 449. 0=M1 is ignored (default), 1=M1 stops like M0. Not saved to EEPROM
 
 
 **Communications Settings**
@@ -112,7 +116,7 @@ Setting | Description | Notes
 [$tv](#tv---set-text-mode-verbosity) | Text mode verbosity | 0=silent, 1=verbose
 [$qv](#qv---queue-report-verbosity) | Queue report verbosity | 0=off, 1=filtered, 2=verbose
 [$sv](#sv---status-report-verbosity) | Status report verbosity | 0=off, 1=filtered, 2=verbose
-[$si](#si---status-interval) | Status report interval | in milliseconds (50 ms minimum interval)
+[$si](#si---status-interval) | Status report interval | in milliseconds (50 ms minimum interval). Build 449: 100 ms minimum; smaller values are set to 100
 [$ic](#ic---ignore-cr-or-lf-on-rx) | Ignore CR / LF on RX | REMOVED IN 0.97. Not needed.
 [$ec](#ec---expand-lf-to-crlf-on-tx-data) | Enable CR on TX | 0=send LF line termination on TX, 1= send both LF and CR termination
 [$ee](#ee---enable-character-echo) | Enable character echo | 0=off, 1=enabled
@@ -126,7 +130,7 @@ Setting | Description | Notes
 --------|-------------|-------
 [$gpl](#gpl---gcode-default-plane-selection) | Default plane selection | 0=XY plane (G17), 1=XZ plane (G18), 2=YZ plane (G19)
 [$gun](#gun---gcode-default-units) | Default units mode | 0=inches mode (G20), 1=mm mode (G21)
-[$gco](#gco---gcode-default-coordinate-system) | Default coordinate system | 1=G54, 2=G55, 3=G56, 4=G57, 5=G58, 6=G59
+[$gco](#gco---gcode-default-coordinate-system) | Default coordinate system | 1=G54, 2=G55, 3=G56, 4=G57, 5=G58, 6=G59. Build 449: other values fail with status 110
 [$gpa](#gpa---gcode-default-path-control) | Default path control mode | 0=Exact path mode (G61), 1=Exact stop mode (G61.1), 2=Continuous mode (G64)
 [$gdi](#gdi---gcode-distance-mode) | Default distance mode | 0=Absolute mode (G90), 1=Incremental mode (G91)
 
@@ -154,9 +158,24 @@ The following settings are accessible but do not appear in the system group list
 
 Setting | Description | Notes
 --------|-------------|-------
-[$ml](#ml--minimum-line-segment) | Minimum line length |
-[$ma](#ma---minimum-arc-segment) | Arc segment length |
-[$ms](#ms---minimum-segment-time-in-microseconds---refers-to-s-curve-interpolation-segments) | Segment timing |
+[$ml](#ml--minimum-line-segment) | Minimum line length | Not present in build 449 (status 100)
+[$ma](#ma---minimum-arc-segment) | Arc segment length | Build 449: kept only so old backups load. Reads 0; any finite value of 0 or more is accepted and ignored, other values fail with status 110
+[$ms](#ms---minimum-segment-time-in-microseconds---refers-to-s-curve-interpolation-segments) | Segment timing | Not present in build 449 (status 100)
+$net, $fd | Legacy | Build 449: kept only so old backups load. Read 0; 0 is accepted, other values fail with status 110
+
+### Build 449 additions
+_These rows exist in edge-0.97 build 449.01._
+
+Setting | Description | Notes
+--------|-------------|-------
+$spep | Spindle enable output polarity | 0=active low, 1=active high. 0 or 1 only (status 110). Refused with status 106 while the spindle is on or motion is queued or running. Saved to EEPROM
+$spdp | Spindle direction output polarity | 0=clockwise is low, 1=clockwise is high. Same rules as $spep
+$prbp | Probe input polarity | 0=normally open, 1=normally closed. Refused with status 106 while a cycle is running or motion is queued. Saved to EEPROM
+$os | Optional stop | 0=M1 does nothing, 1=M1 is a program stop like M0. 0 or 1 only. Defaults to 0 at power up; not saved
+$pwr1 ... $pwr4 | Motor power state | Read-only. 1 if the motor driver is currently enabled, 0 if not. `{pwr:n}` returns all four. TinyG v8 has 4 motors, so there is no $pwr5 or $pwr6
+$fstk | Free stack | Read-only diagnostic. Lowest number of unused stack bytes seen so far
+$adc3 | ADC input 3 | Read-only. Raw signed 12-bit reading of ADC B input 3 (port B pin 3), referenced to VCC/1.6. M105 reports the same input
+$spph, $spde, $coph | Reserved | Reserved for spindle and coolant pause-on-hold. Reading or setting them fails with status 17 (function is stubbed)
 <br>
 <br>
 # Settings Details
