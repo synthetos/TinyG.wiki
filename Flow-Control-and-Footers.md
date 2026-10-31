@@ -31,6 +31,16 @@ The challenge is to accomplish and balance these four things:
 1. Keep the serial channel open so that feedhold ("!") and other special characters can be injected at any time
 1. Keep a flow of status reports and queue reports back to the host to report on command status and system state changes
 
+### If the host overruns the receive buffer
+The receive buffer holds 250 bytes. A host that sends more than that while the board is not reading (no flow control, or a host that keeps sending after XOFF) loses bytes. Since build 449 (edge, E162) a line that lost bytes, or that starts right after lost bytes, never runs:
+
+* The first such line raises ALARM with status 13, "Buffer full non-fatal - input lost".
+* Every such line is answered with status 13. Line (packet) mode answers it once and frees its buffer; lines already queued when the alarm was raised are answered with 204 (command rejected by alarm).
+* Lost input is reported where the board reaches it, even if the host sends nothing more.
+* A '%' queue flush drops losses that came before it and keeps those that came after it.
+
+Clear the alarm (`{clear:n}` or `$clr`) and resend from the last line answered with status 0. Earlier builds dropped the bytes silently and could run the front of one line joined to the back of a later one.
+
 Turns out this is actually a hard problem. Here are some things to make note of:
 
 * Many commands other than just Gcode movement will end up in the planner buffer, and it's possible that a line of Gcode will consume from 0 to 4 buffers. Possibly more. Basically, any command that needs to be synchronized with Gcode execution needs to be queued, so this includes M commands, spindle commands, dwells, etc. Since it's possible to put multiple non-modally-related commands on the same Gcode line there can be more than 1 command per line that ends up in the planner queue. This mostly happens at the start of the Gcode file during setup. It's less common during actual Gcode move execution.
