@@ -137,6 +137,7 @@ For example. G28.2 X0 Y0 will home the X and Y axes only, in that order. The val
 * G28.2 homes all axes present in the command
  * The homing sequence progresses through each axis provided in the G28.2 block in turn - i.e. it does not home on multiple axes simultaneously.
  * Axes are always executed in order of ZXYABC. The order the axis words occur in the G28.2 block has no effect.
+   * _Build 449: the order is Z, X, Y, A. B and C cannot be homed on TinyG v8 (4 homing axes); B and C words in a G28.2 block are ignored._
 * Homing begins by checking the pre-conditions for homing
  * One and only one switch must be configured as the axis' homing switch
  * $xSV search velocity must be non-zero
@@ -144,6 +145,7 @@ For example. G28.2 X0 Y0 will home the X and Y axes only, in that order. The val
  * $xLB latch backoff must be a positive number or zero
  * $xTN and $xTM - travel min and max must add to a non-zero total travel
  * Failure of any of these conditions will cancel the homing operation and return status code 240 and a message indicating the offending axis
+   * _Build 449: the status code names the condition (241 no axis given, 242 search velocity zero, 243 latch velocity zero, 244 travel min equals max, 245 negative latch backoff, 246 homing input misconfigured, 247 switch still closed after the clear move) and the message is `Homing error - <axis> axis`. A G28.2 with no axis words is first answered OK, then status 241 follows. If the search move ends without finding the switch, homing stops but no error status is sent._
 * The following is performed for each specified axis:
  * Homing begins by testing for pre-existing switch closure for the current axis. If a switch is tripped the axis will back off the switch by the Latch Backoff ($xLB) distance.
  * Once the switches are cleared a search move is executed. The search will travel at the Search Velocity ($xSV) for total travel distance ($xTN + $xTM) towards the homing switch. The search runs until the homing switch is hit or the maximum travel is performed.
@@ -153,6 +155,7 @@ For example. G28.2 X0 Y0 will home the X and Y axes only, in that order. The val
  * Once the latch backoff is complete the axis moves further off the switch by the Zero Backoff amount and sets zero for that axis. The axis is marked as HOMED in the homing state variable ($homx, where 'x' is any axis).
 * Once all axes are processed the affected axes will be at the absolute home location (machine zero).
   * At this point the global homing state ($home) will indicate that the machine has been homed. Homing state can be read for global, and for each axis ($homx, $homy...), or all together using the homing group: $hom. This returns 0 or 1 for each axis to indicate homing state for each axis and the global homing state.
+   * _Build 449: the global homing state is set to 1 only when every axis that has a homing switch configured is homed, not just the axes in this G28.2 command. `$home` reads 0 (not homed), 1 (homed) or 2 (homing)._
 
 See also:
 * [The top of this page](Homing-and-Limits-Description-and-Operation)
@@ -166,6 +169,11 @@ g28.3 y0
 </pre>
 
 G28.3 also supports setting to non-zero values, if that's useful. G28.3 affects the $hom group - any axis set by g28.3 is considered set for $hom
+
+_Build 449: G28.3 sets the per-axis homed flag (`$homx` etc.) but does not change the global homing state (`$home`)._
+
+## G28.4 - Homing Without Setting Position
+_Build 449._ G28.4 runs the same search and latch sequence as G28.2 for the axes given, but does not set the machine position at the end; the position stays where the machine actually is. The axes it runs are marked as not homed afterwards (`$homx` etc. read 0).
 
 ### TinyG v7 Switch Port
 TinyG v7 has 8 switch pin pairs and a 3.3v pair take-off located on the J13 jumper next to the reset button.  The switch pairs are labeled:
