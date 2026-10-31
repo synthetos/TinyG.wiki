@@ -90,6 +90,7 @@ The following groups can be read and set using JSON. The JSON strings provided b
 {"mpo":n}  return absolute machine positions fox XYZABC axes. Always in mm, regardless of G20/G21
 {"ofs":n}  return current offsets fox XYZABC axes. Sums coordinate system and G92 offsets. in mm.
 {"hom":n}  return homing state fox XYZABC axes, and 'e' for the entire machine. 1=homed, 0=not.
+           (build 449: {home:1} starts a homing cycle like G28.2; home reads 2 while homing)
 {"p1":n}   return PWM channel 1 settings (currently there is only 1 PWM channel)
 {"g54":n}  return offsets for work coordinate system #1 (G54)
 {"g55":n}  #2
