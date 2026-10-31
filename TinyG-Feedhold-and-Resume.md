@@ -55,4 +55,6 @@ Notes:
 * A `!` is always trapped, even inside a comment or a `(msg...)` message. Do not use `!` in Gcode comments.
 * Sending `!%` together still works: the trapped `!` does not count as the start of a line, so the `%` that follows it is recognized.
 * An M0, M60 (or M1 with `$os=1`) program stop also leaves the machine in a feedhold when it is reached; send `~` to continue, or `%` to discard the rest of the queue.
+* A `!` that arrives while the last queued move is finishing is either honored (the machine holds, `hold` reports 6) or, if the move has already ended, dropped (`hold` stays 0). It is never left pending. _Before the fix in edge-0.97 build 449 (E116), a `!` landing on the final segment could stay requested: the cycle never ended, a later `!` was ignored and the next move was held as soon as it started._
+* A `!` sent in the first moments after a move was queued from idle (see "First move after idle" on [Jerk Controlled Motion Explained](Jerk-Controlled-Motion-Explained)) holds at once: no step has been taken, so there is nothing to decelerate.
 * `{qf:1}` (or `$qf=1`) requests the same queue flush as `%`, but discards all buffered host input. Like other settings it is rejected while the machine is alarmed.

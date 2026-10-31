@@ -47,3 +47,13 @@ TinyG is able to plan and execute motion with 6th-order jerk control in real-tim
 The math used is as accurate as the floating point math of the processors allows for, and motion is true to the provided GCode within the configured machine limits. The inevitable inaccuracies of floating point math are accounted for and corrected: positional accuracy is maintained at the fractional-microstep level over jobs of any length.
 
 The gradual handling of start and stop conditions also reduces the possibility of stepper stalling. Combine that with very carefully controlled step timing that prevents step-timing artifacts (such as "bunching" and "scalloping" of diagonal moves) and the result is overall higher resulting surface finish for the same mechanics, motors, and power supply, with the job being accomplished in the same amount of time or less.
+
+## First move after idle (edge-0.97 build 449)
+_Added in edge-0.97 build 449 (E089)._
+
+When a move is queued while the machine is idle and the planner is empty, TinyG waits before starting it: execution begins as soon as a second move has been queued behind it, or after 50 ms, whichever comes first. This lets moves that the host sends together be planned as one path, so the first move no longer decelerates to a stop at its junction with the next one (before this, two collinear moves sent from idle slowed to almost zero between them).
+
+Consequences for hosts:
+* A single command sent from idle starts up to 50 ms later than before.
+* A `!` received during that wait holds immediately, because nothing has moved yet.
+* An alarm or feedhold during the wait prevents the start.
