@@ -221,7 +221,7 @@ Values commonly reported in status reports are listed below. See canonical_machi
 
 ** Notice: as per recent documentation on the Synthetos github some changes (new codes as well as re-arrangements) are planned. These have been last updated here as per 440.21 (Latest commit d785510  on Sep 14, 2015)
 
-_Changed in edge-0.97 build 449.01: the `stat`, `macs`, `cycs`, `hold` and `momo` values below differ from the 440.21 table that follows. All other enumerations in that table are unchanged._
+_Changed in edge-0.97 build 449.01: the `stat`, `macs`, `cycs` and `hold` values below differ from the 440.21 table that follows. All other enumerations in that table are unchanged._
 
 Token | Value | Description (text-mode name)
 ------|-------|-------------
@@ -264,8 +264,6 @@ Token | Value | Description (text-mode name)
 | 4 | Decel-To-Zero
 | 5 | Pending
 | 6 | Hold
-"momo" | | Gcode motion mode
-| 5 | G38.2 straight probe (in addition to 0-4 below)
 
 
 Token | Value | Description

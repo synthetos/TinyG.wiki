@@ -11,7 +11,7 @@ feed | feed_rate          | gcode programmed feed rate (F word)
 stat | machine_state      | 0=initializing, 1=ready, 2=alarm, 3=stop, 4=end, 5=run, 6=hold, 7=probe, 9=homing, 10=jog, 11=interlock, 12=shutdown, 13=panic (see [Status Codes](TinyG-Status-Codes#status-report-enumerations))
 unit | units_mode         | 0=inch, 1=mm
 coor | coordinate_system  | 0=g53, 1=g54, 2=g55, 3=g56, 4=g57, 5=g58, 6=g59
-momo | motion_mode        | 0=traverse, 1=straight feed, 2=cw arc, 3=ccw arc, 4=G80 cancel motion mode, 5=G38.2 probe
+momo | motion_mode        | 0=traverse, 1=straight feed, 2=cw arc, 3=ccw arc, 4=G80 cancel motion mode
 plan | plane_select       | 0=XY plane, 1=XZ plane, 2=YZ plane
 path | path_control_mode  | 0=G61 exact path, 1=G61.1 exact stop, 2=G64 continuous
 dist | distance_mode      | 0=absolute distance mode, 1=incremental distance mode
