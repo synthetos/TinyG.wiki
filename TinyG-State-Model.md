@@ -1,5 +1,7 @@
 ![TinyG State Model](http://farm8.staticflickr.com/7395/10154487504_26c80661e1_o.jpg)
 
+_The enumerations below are from an earlier build. In edge-0.97 build 449: the combined state adds 11 = Interlock, 12 = Shutdown and 13 = Panic (8 = Cycle is reserved and not used); the machine state adds 6 = Interlock, 7 = Shutdown and 8 = Panic; the cycle state order is 0 = Off, 1 = Machining, 2 = Homing, 3 = Probe, 4 = Jog; the feedhold state is 0 = Off, 1 = Requested, 2 = Sync, 3 = Decel-Continue, 4 = Decel-To-Zero, 5 = Pending, 6 = Hold; and the homing state adds 2 = Waiting. See [Status Codes](TinyG-Status-Codes#status-report-enumerations) and [Alarms](TinyG-Alarms)._
+
 <pre>
 
 // #### LAYER 8 CRITICAL REGION ###
