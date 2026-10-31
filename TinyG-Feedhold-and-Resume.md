@@ -42,4 +42,5 @@ Notes:
 * A `%` or `~` that is not at the start of a line (for example inside a comment, or after other characters) is passed through as ordinary text.
 * A `!` is always trapped, even inside a comment or a `(msg...)` message. Do not use `!` in Gcode comments.
 * Sending `!%` together still works: the trapped `!` does not count as the start of a line, so the `%` that follows it is recognized.
+* An M0, M60 (or M1 with `$os=1`) program stop also leaves the machine in a feedhold when it is reached; send `~` to continue, or `%` to discard the rest of the queue.
 * `{qf:1}` (or `$qf=1`) requests the same queue flush as `%`, but discards all buffered host input. Like other settings it is rejected while the machine is alarmed.
