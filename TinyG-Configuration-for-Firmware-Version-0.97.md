@@ -79,6 +79,7 @@ $p1pof | Phase off | 0.000 to 1.000 used to set OFF phase for PWM devices that a
 
 _Build 449, how the PWM output follows the spindle (also used for laser power):_
 * _With M3 the duty cycle is `$p1cpl + (S - $p1csl) / ($p1csh - $p1csl) * ($p1cph - $p1cpl)`, with S first clamped to `$p1csl`..`$p1csh`. M4 uses the `$p1w..` values the same way. M5, and any alarm, shutdown or panic, set the duty cycle to `$p1pof`._
+* _If `$p1csl` equals `$p1csh` (a single speed, e.g. a fixed-power laser), any S gives the high phase `$p1cph` (M4: `$p1wph`). Changed in edge-0.97 build 449 (E149): earlier builds computed 0/0 here and drove the output to almost 0%, below the off phase. A duty that cannot be computed (an invalid setting) leaves the output unchanged._
 * _Duty cycle values must be 0.000 to 1.000; a computed value outside that range is not applied and the output keeps its previous duty cycle. `$p1csh` must differ from `$p1csl`._
 * _`$p1frq` (about 8 Hz to 125 kHz) is applied at power up and reset only._
 * _M3, M4, M5 and S are queued with the moves and the planner stops motion at each of them, so the PWM value cannot change on the fly during continuous motion (for example for laser power ramping)._
