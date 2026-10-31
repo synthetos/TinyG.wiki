@@ -1,4 +1,29 @@
 _This page currently applies to code In the Edge and Dev branches - build 407xx and later (as of 1/27/14)_ <br><br>
+
+## Alarm, Shutdown and Panic in edge-0.97 build 449
+_Changed in edge-0.97 build 449. The sections after this one describe earlier firmware and are kept for reference._
+
+TinyG has three alarm states. Each one sends an exception report when it is entered:
+<pre>
+{"er":{"fb":449.01,"st":&lt;status code&gt;,"msg":"&lt;status message&gt; - &lt;detail&gt;"}}
+</pre>
+The exception report is always JSON, also in text mode.
+
+State | `stat` | Entered by | What happens | Cleared by
+------|--------|------------|--------------|-----------
+ALARM | 2 | A move that would exceed the soft limits (status 220-233); a limit switch (status 203, detail `input N`); an arc that cannot be executed (status 154, 157, 159, 233); a failed probe (status 250); a serial input buffer overflow (status 13); `{alarm:n}` or `$alarm` (status 18) | A feedhold stops motion (a dwell or an idle machine stops at once). Spindle and coolant are turned off immediately. Once motion has stopped the planner queue is flushed. Gcode and machine state, including position, are kept. | `{clear:n}`, `{clr:n}`, `$clear` or `$clr`; or a line that contains only `M2`, `M02` or `M30` (an `N` line number may precede it). The machine goes to Program Stop (`stat` 3).
+SHUTDOWN | 12 | `{shutd:n}` or `$shutd` (status 5) | Motion stops immediately, spindle and coolant are turned off, all queues are flushed and every axis is marked as not homed. | `{clear:n}`, `{clr:n}`, `$clear` or `$clr`. M2 and M30 do not clear a shutdown. The machine goes to Ready (`stat` 1).
+PANIC | 13 | An internal assertion failure; `{panic:n}` or `$panic` (status 6) | Motion stops immediately, spindle and coolant are turned off and all queues are flushed. | Only a reset: ^x, the RESET button or a power cycle.
+
+While the machine is in one of these states:
+* Gcode lines are rejected with status 204 (ALARM), 205 (SHUTDOWN) or 206 (PANIC).
+* JSON commands that set a value are rejected with the same status codes. Commands that read a value (a null value, e.g. `{sr:n}`) still work.
+* Because of this the clear command must be sent as a read: `{clear:n}`. `{"clear":true}` is a set and is rejected while alarmed.
+* In text mode, `$name=value` commands are rejected with status 27 while in ALARM. `$name` reads still work.
+* Host input that was already buffered when the alarm happened is **not** discarded. Each buffered line is read and rejected in turn. To discard it, send `%` before clearing (see [Feedhold and Resume](TinyG-Feedhold-and-Resume)).
+
+Unsupported Gcode commands and words are reported as errors on the line that contains them; they do not cause an alarm.
+
 TinyG distinguishes between hard and soft alarms.
 
 A hard alarm is unrecoverable and sends the machine into a shutdown state. Hard alarms are caused by hitting a limit switch or by an internal error indicating the firmware may have lost its mind (e.g. assertion failures or conditional branches that should never happen). In this case the system is considered unrecoverable and the current job is presumed lost. All position information is lost and the machine must be recovered from reset.
@@ -16,9 +41,13 @@ The current system behavior for an alarm is:
 * The system can only be recovered by hitting RESET, sending ^x (control X) to the serial port, or power cycling.
 
 ### Hard Alarms in Version 0.97 and Later
+_Applies to firmware before edge-0.97 build 449. In build 449 a limit switch causes an ALARM (`stat` 2) that can be cleared, and `stat` 11 is Interlock; see the section at the top of this page._
+
 Hard alarms still work like above but the status code is moved from 2 to 11. The '2' status code is now reserved for a soft alarm.
 
 ## Soft Alarms
+_Applies to firmware before edge-0.97 build 449; see the section at the top of this page. In build 449 queued moves are flushed rather than run to completion, buffered input is rejected line by line rather than flushed, illegal Gcode is an error rather than an alarm, and `{"clear":true}` / `$clear=1` are rejected while alarmed (use `{clear:n}` or `$clear`)._
+
 Soft alarms are introduced in version 0.97. Soft alarms can occur for the following reasons
 * The system determines that a move will exceed the soft limits
 * An illegal Gcode command is detected
