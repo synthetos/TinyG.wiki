@@ -13,8 +13,8 @@ This table summarizes Gcode supported. _axes_ means one or more of X,Y,Z,A,B,C.
 
 Gcode | Parameters | Command | Description
 ------|------------|---------|-------------
-G0 | _axes_ | Straight traverse | Traverse at maximum velocity. At least one axis must be present
-G1 | _axes_, F | Straight feed | Feed at feed rate F. At least one axis must be present
+G0 | _axes_ | Straight traverse | Traverse at maximum velocity. At least one axis must be present. _Build 449: a G0 with no axis words is accepted and only sets the motion mode._
+G1 | _axes_, F | Straight feed | Feed at feed rate F. At least one axis must be present. _Build 449: a G1 with no axis words is accepted and only sets the motion mode._
 G2 | _axes_, F, I,J,K or R | Clockwise arc feed | Arc at feed rate F. Offset mode IJK or radius mode R
 G3 | _axes_, F, I,J,K or R | Counter clockwise arc feed | Arc at feed rate F. Offset mode IJK or radius mode R
 G4 | P | Dwell | Pause for P seconds
@@ -62,15 +62,17 @@ _Build 449: any other G code, including G95, is rejected with status 131. M48, M
 
  Mcode | Parameter |Command | Description
 ------|-----------|--------|-------------
-M0 | | Program stop |
+M0 | | Program stop | _Build 449: the stop is queued; when it is reached the machine holds (`stat` 3) and stays there until a `~` cycle start is received._
 M1 | | Optional program stop | Optional program stop switch is not implemented so M1 is equivalent to M0. _Build 449: M1 stops only when the optional stop switch `$os` is 1; with `$os=0` (the default) M1 does nothing._
 [M2](#m2-m30-program-end) | | Program end |
 [M30](#m2-m30-program-end) | | Program end |
-M60 | | Program stop |
+M60 | | Program stop | Same as M0
 M3 | S | Spindle on - CW | S is speed in RPM
 M4 | S | Spindle on - CCW | S is speed in RPM
+
+_Build 449, spindle and coolant: M3, M4, M5, S, M6 and M7/M8/M9 are queued in the planner with the moves, and the planner brings motion to a stop at each of them (they are not executed on the fly). M3/M4 do not wait for the spindle to reach speed; add a dwell (e.g. `G4 P2`) after M3/M4 if needed (the `$spde` spindle dwell setting is reserved and not implemented). S is not range checked when it is programmed; when the spindle is on, S is clamped to `$p1csl`..`$p1csh` (`$p1wsl`..`$p1wsh` for M4) and the clamped value replaces the programmed S. See [PWM output](TinyG-Configuration-for-Firmware-Version-0.97#pwm-group-pulse-width-modulation)._
 M5 | | Spindle off |
-M6 | | Change tool | No operation at this time
+M6 | | Change tool | No operation at this time. _Build 449: when reached in the queue, M6 makes the tool selected by T the current tool (`tool`); nothing else happens._
 M7 | | Mist coolant on | Note that mist and flood share the same Coolant ON/OFF pin
 M8 | | Flood coolant on | Note that mist and flood share the same Coolant ON/OFF pin
 M9 | | All coolant off | Note that mist and flood share the same Coolant ON/OFF pin
@@ -103,6 +105,8 @@ G10 L2 P1 X0 Y0 Z0 A0 B0 C0  - set G54 offsets to zero, making G54 act as persis
 
 ## G28, G28.1, G30, G30.1 Go To Predefined Position
 G28 (and G30) will move the machine to the absolute coordinates set in G28.1 (G30.1), optionally through an intermediate point.  Movement will occur at the traverse rate (G0 rate). Axes that are not specified are ignored (not moved). The axis value is the intermediate point for that axis.
+
+_Build 449: only the intermediate move uses the axis words. The second move always takes **all** axes to the stored G28.1 (G30.1) position, including axes that were not in the block. The intermediate point is in work coordinates (G90/G91 apply); the stored position is in machine coordinates. G28.1 and G30.1 positions are not saved to EEPROM._
 
 Format is:
 <pre>G28 X0 Y0 Z0 A0 B0 C0</pre>
@@ -140,6 +144,8 @@ program END (M2, M30) performs the following actions:
 * Coolant is turned off (like M9)
 * Default INCHES or MM units mode is restored ($gun)
 
+_Build 449: M2/M30 does **not** restore the units mode (G20/G21 stays as it was), and does not change the arc IJK mode (G90.1/G91.1) or the path control mode (G61/G61.1/G64). The distance mode is set to the `$gdi` default rather than always G90. The spindle and coolant outputs are turned off when the M2/M30 is reached in the queue. A line that contains only M2 or M30 also clears an ALARM; see [Alarms](TinyG-Alarms)._
+
 ## M114 Get current Position
 
 Reports the current target position. 
@@ -158,6 +164,8 @@ Example:
 `M115`
 
 `FIRMWARE_NAME:TinyG, FIRMWARE_URL:https%3A//github.com/synthetos/TinyG, FIRMWARE_VERSION:0.97, FIRMWARE_BUILD:440.21, HARDWARE_PLATFORM:1.00, HARDWARE_VERSION:8.00`
+
+_Build 449 prints only `FIRMWARE_NAME:TinyG, FIRMWARE_VERSION:0.97, FIRMWARE_BUILD:449.01` in text mode, and returns `fb` and `fv` in JSON mode._
 
 ## M201.3 Set jerk
 
@@ -187,6 +195,12 @@ M114   ; only now report the position
 ```
 
 ## Gcode Comments
+_Build 449:_
+* _A line that starts with `%` (for example the `%` start and end markers many CAM post processors write) is taken by the serial input as a queue flush character. Outside a feedhold it is ignored and discarded, so the line arrives empty; during a feedhold it flushes the queue. See [Feedhold and Resume](TinyG-Feedhold-and-Resume#single-character-controls-in-edge-097-build-449)._
+* _A `!` anywhere in a line, including inside a comment, is taken as a feedhold._
+* _A line that starts with `/` (block delete) is always skipped._
+* _Characters other than letters, digits, `.` and `-` before the comment are removed before parsing (spaces, `+`, `[`, `]`, `#`, `*` ...), so expressions and parameters are not evaluated: `X[1+2]` is read as `X12` and `X#1` as `X1`._
+
  * Comments start with a '(' char or alternately a semicolon ';'
  * Comments always terminate the block - i.e. leading or embedded comments are not supported
 <pre>
