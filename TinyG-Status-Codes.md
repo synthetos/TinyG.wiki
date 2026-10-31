@@ -12,6 +12,53 @@ The following status code are defined. Status codes are returned in the second e
 
 _Earlier revisions (build 380.xx) may be using [these status codes](#legacy-status-codes)_
 
+### Status Codes in edge-0.97 build 449
+_In build 449.01 the footer has three elements, e.g. `"f":[2,0,27]` or `"f":[3,0,10]`, and the status code is still the second element. The codes below differ from the table that follows; codes not listed here are unchanged. The message is the text TinyG prints in text mode and in exception reports._
+
+Code | Label | Message
+-----|-------|--------
+5 | SHUTDOWN | System shutdown
+6 | PANIC | System panic
+18 | ALARM | System alarm
+27 | ALARMED | text-mode setting rejected while in ALARM (message prints as "27")
+36 | FAILED_GET_PLANNER_BUFFER | Failed to get planner buffer
+88 | BUFFER_FREE_ASSERTION_FAILURE | Buffer free assertion failure
+89 | STATE_MANAGEMENT_ASSERTION_FAILURE | State management assertion failure
+103 | UNSUPPORTED_TYPE | Unsupported number or JSON type
+107 | INPUT_EXCEEDS_MAX_LENGTH | Input exceeds max length (also returned for an input line longer than 254 characters, which is not executed)
+113 | JSON_OUTPUT_TOO_LONG | JSON string too long
+114 | NESTED_TXT_CONTAINER | JSON txt fields cannot be nested
+115 | MAX_DEPTH_EXCEEDED | JSON maximum nesting depth exceeded
+116 | VALUE_TYPE_ERROR | JSON value does not agree with variable type
+131 | GCODE_COMMAND_UNSUPPORTED | Gcode command unsupported (also returned for an unsupported word letter in a block)
+151 | SPINDLE_MUST_BE_OFF | Spindle must be off for this command
+152 | SPINDLE_MUST_BE_TURNING | Spindle must be turning for this command
+153 | Reserved |
+154 | ARC_HAS_IMPOSSIBLE_CENTER_POINT | Arc has impossible center point
+178 | S_WORD_IS_MISSING | S word missing
+179 | S_WORD_IS_INVALID | S word invalid
+180 | T_WORD_IS_MISSING | T word missing
+181 | T_WORD_IS_INVALID | T word invalid
+203 | LIMIT_SWITCH_HIT | Limit hit [$clear to reset, $lim=0 to override]
+204 | COMMAND_REJECTED_BY_ALARM | Command rejected by ALARM [$clear to reset]
+205 | COMMAND_REJECTED_BY_SHUTDOWN | Command rejected by SHUTDOWN [$clear to reset]
+206 | COMMAND_REJECTED_BY_PANIC | Command rejected by PANIC [^x to reset]
+207 | KILL_JOB | Kill job
+220 | SOFT_LIMIT_EXCEEDED | Soft limit. Build 449 reports every soft limit error, including one detected during an arc, as 220; codes 221-233 are defined but not returned.
+242 | HOMING_ERROR_ZERO_SEARCH_VELOCITY | Homing Err - Search velocity is zero
+243 | HOMING_ERROR_ZERO_LATCH_VELOCITY | Homing Err - Latch velocity is zero
+244 | HOMING_ERROR_TRAVEL_MIN_MAX_IDENTICAL | Homing Err - Travel min & max are the same
+245 | HOMING_ERROR_NEGATIVE_LATCH_BACKOFF | (message prints as "245")
+246 | HOMING_ERROR_HOMING_INPUT_MISCONFIGURED | Homing Err - Homing input is misconfigured
+247 | HOMING_ERROR_MUST_CLEAR_SWITCHES_BEFORE_HOMING | Homing Err - Must clear switches before homing
+250 | PROBE_CYCLE_FAILED | Probe cycle failed
+251 | PROBE_TRAVEL_TOO_SMALL | Probe travel is too small
+252 | NO_PROBE_SWITCH_CONFIGURED | No probe switch configured
+253 | MULTIPLE_PROBE_SWITCHES_CONFIGURED | Multiple probe switches configured
+254 | PROBE_SWITCH_ON_ABC_AXIS | Probe switch configured on ABC axis
+
+The table below applies to earlier builds where it differs from the list above.
+
 Code | Label | Description
 ---------|:--------------|:-------------
  | **Low level codes** | System and comms status
@@ -174,6 +221,53 @@ Values commonly reported in status reports are listed below. See canonical_machi
 
 ** Notice: as per recent documentation on the Synthetos github some changes (new codes as well as re-arrangements) are planned. These have been last updated here as per 440.21 (Latest commit d785510  on Sep 14, 2015)
 
+_Changed in edge-0.97 build 449.01: the `stat`, `macs`, `cycs`, `hold` and `momo` values below differ from the 440.21 table that follows. All other enumerations in that table are unchanged._
+
+Token | Value | Description (text-mode name)
+------|-------|-------------
+"stat" | | Combined machine state
+| 0 | Initializing
+| 1 | Ready
+| 2 | Alarm
+| 3 | Stop (program stop or no more blocks)
+| 4 | End (program end via M2, M30)
+| 5 | Run
+| 6 | Hold
+| 7 | Probe (probe cycle active)
+| 8 | Cycle (reserved for canned cycles, not used)
+| 9 | Homing
+| 10 | Jog
+| 11 | Interlock
+| 12 | Shutdown
+| 13 | Panic
+"macs" | | Raw machine state
+| 0 | Initializing
+| 1 | Ready
+| 2 | Alarm
+| 3 | Stop
+| 4 | End
+| 5 | Cycle
+| 6 | Interlock
+| 7 | Shutdown
+| 8 | Panic
+"cycs" | | Cycle state
+| 0 | Off
+| 1 | Machining
+| 2 | Homing
+| 3 | Probe
+| 4 | Jog
+"hold" | | Feedhold state
+| 0 | Off
+| 1 | Requested
+| 2 | Sync
+| 3 | Decel-Continue
+| 4 | Decel-To-Zero
+| 5 | Pending
+| 6 | Hold
+"momo" | | Gcode motion mode
+| 5 | G38.2 straight probe (in addition to 0-4 below)
+
+
 Token | Value | Description
 ------|-------|-------------
 "stat" || Machine State
@@ -256,7 +350,7 @@ Hex | char | name | used by
 0x02 | STX | ctrl-B | Kinen SPI protocol - Request character
 0x03 | ETX | ctrl-C | Kinen SPI protocol - Return no character
 0x04 | EOT | ctrl-D
-0x05 | ENQ | ctrl-E
+0x05 | ENQ | ctrl-E | Enquiry: TinyG answers `{"ack":true}`
 0x06 | ACK | ctrl-F
 0x07 | BEL | ctrl-G
 0x08 | BS | ctrl-H
@@ -268,9 +362,9 @@ Hex | char | name | used by
 0x0E | SO | ctrl-N
 0x0F | SI | ctrl-O
 0x10 | DLE | ctrl-P
-0x11 | DC1 | ctrl-Q | XOFF
+0x11 | DC1 | ctrl-Q | XON
 0x12 | DC2 | ctrl-R
-0x13 | DC3 | ctrl-S | XON
+0x13 | DC3 | ctrl-S | XOFF
 0x14 | DC4 | ctrl-T
 0x15 | NAK | ctrl-U | Kinen SPI protocol - Slave buffer overrun detected
 0x16 | SYN | ctrl-V
@@ -278,7 +372,7 @@ Hex | char | name | used by
 0x18 | CAN | ctrl-X | TinyG / grbl software reset
 0x19 | EM | ctrl-Y
 0x1A | SUB | ctrl-Z
-0x1B | ESC | ctrl-[ | Used to enter the boot loader - ESC is an AVRdude convention
+0x1B | ESC | ctrl-[ | Used to enter the boot loader - ESC is an AVRdude convention. _Not trapped by build 449; use `$boot=1` or `{boot:t}`._
 0x1C | FS | ctrl-\
 0x1D | GS | ctrl-]
 0x1E | RS | ctrl-^
@@ -288,8 +382,8 @@ Hex | char | name | used by
 0x22 | " | quote | JSON notation
 0x23 | # | number | Gcode parameter prefix; JSON topic prefix
 0x24 | $ | dollar | TinyG / grbl out-of-cycle settings prefix
-0x25 | & | ampersand | universal symbol for logical AND (not used here)
-0x26 | % | percent | TinyG Queue Flush command character
+0x25 | % | percent | TinyG Queue Flush command character
+0x26 | & | ampersand | universal symbol for logical AND (not used here)
 0x27 | ' | single quote
 0x28 | ( | open paren | Gcode comments
 0x29 | ) | close paren | Gcode comments
