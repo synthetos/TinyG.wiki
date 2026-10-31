@@ -281,6 +281,8 @@ Sets the function of the axis.
 $zam=2      Inhibit the Z axis; $zam1 will restore standard operation
 </pre>
 
+_Build 449: X, Y and Z accept 0-2 and A, B, C accept 0-3; larger values fail with status 109._
+
 ### $xVM - Velocity Maximum
 (aka traverse rate or seek rate). Sets the maximum velocity the axis will move during a G0 move (traverse). This is set in length units per minute for linear axes, degrees per minute for rotary axes.
 
@@ -312,6 +314,8 @@ or
 $xtn = 0
 $xtm = 0
 </pre>
+
+_Build 449: travel limits are also the soft limits. Soft limits are tested only when `$sl=1`, only for axes that have been homed, and not for an axis whose minimum and maximum are equal. A minimum or maximum of -1000000 or less disables that one end. A move that would exceed a soft limit is not made and puts the machine in ALARM (status 220); see [Alarms](TinyG-Alarms)._
 
 ### $xJM - Jerk Maximum
 Sets the maximum jerk value for that axis. Jerk is settable independently for each axis to support machines with different dynamics per axis - such as Shapeoko with belts for X and Y, screws for Z, Probotix with 5 pitch X and Y screws and 12 pitch Z screws, and any machine with both linear and rotary axes.
@@ -418,12 +422,13 @@ Indicates the major version of the firmware; changes infrequently. Generally all
 
 ### $HP - Hardware Platform
 Read-only value. Returns:
+_(Build 449: `$hp` can be set and the value is saved to EEPROM; it is not used to change behavior.)_
 * 1 = TinyG Xmega series
 * 2 for Arduino Due G2 (ARM)
 * 3 for TinyG v9 G2 (ARM)
 
 ### $HV - Hardware Version
-Read-write value. Used to set behaviors inside the firmware. Defaults to 8 for v8. If you have a TinyG v6 or earlier you must set this value to 6.
+Read-write value. Used to set behaviors inside the firmware. Defaults to 8 for v8. If you have a TinyG v6 or earlier you must set this value to 6. _Build 449: values above 8 fail with status 109; setting it re-initializes the port bindings and switches._
 
 ### $ID - Unique Board Identifier
 Read-only value.
@@ -445,6 +450,11 @@ Setting chordal tolerance high will make curves "rougher", but they can execute 
 <pre>
 $ct=0.01   - Normally a good value (in mm)
 </pre>
+
+_Build 449: the number of arc segments is set by `$ct` and by a minimum segment time; there is no minimum arc segment length setting (`$ma` is ignored). `$ct` is converted from inches in G20._
+
+### $SL - Soft Limit Enable
+_Build 449._ 0 = soft limits off (default), 1 = soft limits on. See $xTN, $xTM. Other values are accepted but do not enable soft limits.
 
 ### $ST - Switch Type
 Sets the type of switch used for homing and/or limits. All switches must be of the same type (mixes are not supported).
@@ -567,6 +577,8 @@ $baud=5     - 115200
 $baud=6     - 230400
 </pre>
 
+_Build 449: values other than 1-6 fail with status 110. The baud rate is changed after the response has been sent. It is not saved to EEPROM: the port is at 115200 after every power up or reset._
+
 #### Gcode Default Parameters
 These parameters set the values for the Gcode model on power-up or reset. They do not affect the current gcode dynamic model. <br><br>
 For example, entering $gun=0 will cause the system to start up from reset or power up in inches mode, but will **not** change the system to inches mode when it is entered. A G20 or G21 received in the Gcode stream will change the units to inches or MM mode, respectively. On reset or restart they will change back to the $gun setting.
@@ -670,17 +682,23 @@ Manually request a queue report. See [$QV](https://github.com/synthetos/TinyG/wi
 ### $QF - Queue Flush
 Removes all Gcode blocks remaining in the planner queue. This is useful to clear the buffer after a feedhold to create homing, jogging, probes and other cycles.
 
+_Build 449: `$qf=1` / `{qf:1}` works like the `%` character: it is honored only during a feedhold, and it also discards all buffered host input. Reading `$qf` does nothing. See [Feedhold and Resume](TinyG-Feedhold-and-Resume#single-character-controls-in-edge-097-build-449)._
+
 ### $MD - Motor De-energize
 Unpower all motors. See [Power Management](Power-Management)
 
 ### $ME - Motor Energize
 Energizes all non-disabled motors. Motors will time out according to their power management a mode and timeout value. See [Power Management](Power-Management)
 
+_Build 449: `$me=N` keeps the motors energized for N seconds instead of the `$mt` timeout. `$md=N` (N = 1-4) de-energizes motor N only._
+
 ### $TEST - Run Self Test
 Execute `$test` to get a listing of available tests. Run `$test=N`, where N is the test number.
 
 ### $DEFA - Reset default profile settings
 TinyG comes with a set of defaults pre-programmed to a specific machine profile. The default profile is set for a relatively slow screw machine such as the Zen Toolworks 7x12. Other default profiles are settable at compile time by including the right settings_XXXXXX.h file. If you are having trouble with your settings and want to revert to the default settings enter: `$defa=1`  
+
+_Build 449: the value must be 1 (true); `$defa` without a value, or any other value, shows the help screen instead._
 
 ***WARNING*** This will revert all settings to defaults. Do a screencap of the $$ dump if you want to refer back to the current settings
 
@@ -693,13 +711,19 @@ Don't change this unless you are seriously tweaking TinyG for your application. 
 $ml=0.08    - Do not change this value
 </pre>
 
+_Not present in build 449 (status 100)._
+
 ### $MA - Minimum Arc Segment
 Don't change this unless you are seriously tweaking TinyG for your application. It can cause many things to break. This value does not appear in system group listings ($sys)
 <pre>$ma=0.10    - Do not change this value
 </pre>
+
+_Build 449: kept only so old backups load. It reads 0; any finite value of 0 or more is accepted and ignored._
 
 ### $MS - Minimum Segment time in microseconds - Refers to S-curve interpolation segments
 Don't change this unless you are seriously tweaking TinyG for your application. It can cause many things to break. This value does not appear in system group listings ($sys)
 <pre>
 $ms=5000  - Do not change this value
 </pre>
+
+_Not present in build 449 (status 100)._
