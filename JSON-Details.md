@@ -100,7 +100,14 @@ The following groups can be read and set using JSON. The JSON strings provided b
 {"g92":n}  return G92 offsets currently in effect
 {"g28":n}  return coordinate saved by G28 command
 {"g30":n}  return coordinate saved by G30 command
+{"in":n}   return switch input states in1-in8 (build 449): -1 = input disabled, 0 = inactive (open), 1 = active (closed). Read-only
+{"jid":n}  return the job ID jida-jidd (build 449): four 32-bit values for a host-defined job identifier. Not saved; cleared at reset
+{"uda":n}  return user data uda0-uda3 (build 449); also udb, udc, udd. Sixteen 32-bit values for host use, saved to EEPROM
+{"pwr":n}  return motor enable states pwr1-pwr4 (build 449): 1 = enabled. Read-only
+{"prb":n}  return the last probe result (build 449); see the Probing page
 </pre>
+
+_Build 449: `jid*` and `ud**` values are raw 32-bit data. In JSON they are written and read as hex strings, e.g. `{"uda0":"0x1234abcd"}`; a number fails with status 116 and a string that does not start with `0x` fails with status 102. Text mode prints them as decimal. `admo` (arc distance mode) reads 0 = G90.1 absolute IJK, 1 = G91.1 incremental IJK._
 
 Values within a group can be set by including that member in the set command. Examples:
 <pre>
