@@ -22,6 +22,18 @@ To jog using feedhold and queue flush do the following:
 
 Nudge moves to fine-tune the jog can be performed by issuing short Gcode moves such as G91 G1 F100 X0.001
 
+## Jog Commands (build 449)
+_This section describes edge-0.97 build 449.01._
+
+`{jogx:<position>}`, `{jogy:...}`, `{jogz:...}` and `{joga:...}` (or `$jogx=<position>` etc.) start a jog of one axis:
+* The value is the destination in **machine coordinates, in mm** (degrees for A), whatever the G20/G21, G90/G91 and coordinate system settings.
+* The axis moves from where it actually is, starting at 10 mm/min and ramping up over a series of short moves (at most 25, covering up to about 26 mm) to the axis maximum velocity (`$xvm`), then runs to the destination.
+* When the jog has finished TinyG sends `{"jog":0}` (JSON, also in text mode) and restores the units, distance mode, coordinate system and feed rate; the motion mode is set to G80.
+* A jog clears any feedhold and discards moves that are still in the planner queue when it starts.
+* Reading a jog token (`{jogx:n}`) returns nothing. There are no B or C jog tokens.
+* Use `!` to stop a jog early, then `%` to discard the rest of it.
+* Like other settings, jog commands are rejected while the machine is alarmed.
+
 Remember to set the system back to absolute mode by issuing a G90.
 
 ## Single Character Controls in edge-0.97 build 449
