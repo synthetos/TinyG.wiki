@@ -8,14 +8,14 @@ Request | Response | Description
 n | line_number | Gcode line number (N word)
 vel | velocity | actual velocity - may be different than programmed feed rate
 feed | feed_rate          | gcode programmed feed rate (F word)
-stat | machine_state      | 1=reset, 2=alarm, 3=stop, 4=end, 5=run, 6=hold, 7=probe, 9=homing
+stat | machine_state      | 0=initializing, 1=ready, 2=alarm, 3=stop, 4=end, 5=run, 6=hold, 7=probe, 9=homing, 10=jog, 11=interlock, 12=shutdown, 13=panic (see [Status Codes](TinyG-Status-Codes#status-report-enumerations))
 unit | units_mode         | 0=inch, 1=mm
 coor | coordinate_system  | 0=g53, 1=g54, 2=g55, 3=g56, 4=g57, 5=g58, 6=g59
-momo | motion_mode        | 0=traverse, 1=straight feed, 2=cw arc, 3=ccw arc
+momo | motion_mode        | 0=traverse, 1=straight feed, 2=cw arc, 3=ccw arc, 4=G80 cancel motion mode, 5=G38.2 probe
 plan | plane_select       | 0=XY plane, 1=XZ plane, 2=YZ plane
-path | path_control_mode  | 0=exact stop, 1=exact path, 2=continuous
+path | path_control_mode  | 0=G61 exact path, 1=G61.1 exact stop, 2=G64 continuous
 dist | distance_mode      | 0=absolute distance mode, 1=incremental distance mode
-frmo | feed_rate_mode     | 0=units-per-minute-mode, 1=inverse-time-mode
+frmo | feed_rate_mode     | 0=G93 inverse-time-mode, 1=G94 units-per-minute-mode, 2=G95 units-per-revolution-mode
 macs | machine state | internal state for deeper inspection
 cycs | cycle state | internal state for deeper inspection
 mots | motion state | internal state for deeper inspection
@@ -31,7 +31,7 @@ _posz_ | _z work position_
 _posa_ | _a work position_
 _posb_ | _b work position_
 _posc_ | _c work position_
-mpox | x absolute position | X machine position in absolute coordinate system (mm or inch).
+mpox | x absolute position | X machine position in absolute coordinate system. Always in mm (degrees for rotary axes), regardless of G20/G21.
 g92x | offset | G92 origin offset for X axis
 g54x | coord 1 offset | X axis G54 coordinate system offset
 g55x | coord 2 offset | X axis G55 coordinate system offset
@@ -43,6 +43,8 @@ g28x | G28 position | X axis G28 saved position
 g30x | G30 position | X axis G30 saved position
 
 It's worth noting that any gettable variable can be put in a status report - the above variables are listed as they represent the Gcode model state. For example `fv` would return the firmware version, but this would not change.
+
+_Build 449: while a cycle is running but motion has not started yet (for example a move or arc that is queued but not executing, or a paused program), `pos`, `mpo` and `ofs` report the position the machine is actually at, not the end point of the queued move._
 
 It's also worth noting that any variable can be independently queried as an individual variable, and axis variables (e.g. pos, G55) can be queried as a group, e.g. `pos`, or `g55`
 
@@ -102,6 +104,14 @@ Variables to be included in a status reports are selected by setting values to '
 In firmware build 440.21 and below there is no incremental setting of variables - all variables are reset and must be specified in a single SET command. _See Incremental Status Report Setting (below) for further details_
 
 #### Set Status Report Fields - Firmware Build 440.22 and later
+_In edge-0.97 build 449 incremental changes are made with the `srs` token, and `{sr:{...}}` replaces the whole list with the keys that are set to `t`:_
+ * `{srs:{set:{<key1>:t,...<keyN>:f}}}` adds keys set to `t` and removes keys set to `f`. If the result would exceed the 30 entry list, it fails with status 107 and the list is unchanged. A number or string value fails with status 116.
+ * `{srs:{clear:t}}` clears the list.
+ * `{srs:{defa:t}}` restores the default list.
+ * `{srs:n}` returns the current status report, under the key `srs`.
+
+_The behaviors listed below describe build 440.22._
+
 Incremental status report setup is supported as of build 440.22. Everything above still applies except that sending a status report setup string will add to the existing settings. Behaviors are:
 
  * `{sr:f}` removes all status reports (clears)
