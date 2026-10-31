@@ -150,6 +150,8 @@ _Build 449: M2/M30 does **not** restore the units mode (G20/G21 stays as it was)
 
 Reports the current target position. 
 
+_Build 449: M114 is answered immediately and does not wait for queued moves. While the machine is moving or in a feedhold it reports the actual (runtime) work position; when motion is stopped it reports the Gcode model position, which already includes moves that are queued but have not started. Send M400 first to read the position after the queued moves. Values are work coordinates in the current units with 4 decimals; in JSON mode they are returned as `posx` ... `posc` in the response._
+
 Example:
 
 `M114`
