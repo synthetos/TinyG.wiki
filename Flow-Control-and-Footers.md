@@ -31,6 +31,14 @@ The challenge is to accomplish and balance these four things:
 1. Keep the serial channel open so that feedhold ("!") and other special characters can be injected at any time
 1. Keep a flow of status reports and queue reports back to the host to report on command status and system state changes
 
+### Choosing a flow control method (build 449)
+Every method below streams files to the end on build 449. They differ in how much they depend on the host and the USB link:
+
+1. **Line mode** (`{rxm:1}`, see [RX Packet Mode](Sending-Data-to-TinyG-using-RX-Packet-Mode)): recommended. Lines are queued as data or control, so `!`, `%` and JSON commands always get through, and every line gets exactly one reply. A host can pace on the free-slot count in the footer, or as on g2core: send 4 lines, then one more per `{r:...}` reply.
+2. **RTS/CTS** (`{ex:2}`): the USB chip stops sending within a byte, so it is fast and safe, provided the host program enables hardware flow control.
+3. **Character counting** (`{rxm:0}`, `{ex:0}`): the host keeps the bytes it has sent minus the bytes the footers report removed (`f[2]`) under the 250-byte buffer. Since build 449 `f[2]` also counts bytes that get no reply of their own (the second byte of a CRLF ending, blank and whitespace-only lines), so the count stays exact with Windows line endings. After an alarm or a `%` flush, `{rx:null}` returns the free buffer bytes to resync.
+4. **XON/XOFF** (`{ex:1}`): works, but is the weakest. The board sends XOFF with 175 bytes of the buffer free and XON when it has drained to 15% (build 449; earlier builds sent XOFF with only 50 bytes free, which a USB-serial host could overrun). While paused, the host cannot send `!` or `%`, because they wait behind the paused data, and the result depends on the operating system honouring XON. Prefer line mode or RTS/CTS.
+
 ### If the host overruns the receive buffer
 The receive buffer holds 250 bytes. A host that sends more than that while the board is not reading (no flow control, or a host that keeps sending after XOFF) loses bytes. Since build 449 (edge, E162) a line that lost bytes, or that starts right after lost bytes, never runs:
 
