@@ -19,6 +19,7 @@ G2 | _axes_, F, I,J,K or R | Clockwise arc feed | Arc at feed rate F. Offset mod
 G3 | _axes_, F, I,J,K or R | Counter clockwise arc feed | Arc at feed rate F. Offset mode IJK or radius mode R
 G4 | P | Dwell | Pause for P seconds
 [G10 L2](#g10-set-parameters-offsets) | _axes_, P | Set offset parameters | P selects coordinate system 1-6
+[G10 L20](#g10-set-parameters-offsets) | _axes_, P | Set offsets from current position | Build 449. Sets the offsets so that the current position becomes the given axis values
 G17 | | Select XY plane | G17, G18 and G19 set the plan in which the G2/G3 arcs are drawn
 G18 | | Select XZ plane |
 G19 | | Select YZ plane |
@@ -28,6 +29,11 @@ G19 | | Select YZ plane |
 [G28.1](#g28-g281-g30-g301-go-to-predefined-position) | | Set position for G28 | The current machine position is recorded (No parameters are provided)
 [G28.2](https://github.com/synthetos/TinyG/wiki/Homing-and-Limits-Description-and-Operation#g282---homing-sequence-homing-cycle) | _axes_ | Homing Sequence | Homes all axes present in command. At least one axis must be specified
 [G28.3](https://github.com/synthetos/TinyG/wiki/Homing-and-Limits-Description-and-Operation#g283---set-absolute-position) | _axes_ | Set Absolute Position | Set axis to zero or other value. Use to zero axes that cannot otherwise be homed
+G28.4 | _axes_ | Homing cycle without setting position | Build 449. Runs the G28.2 homing sequence but does not set the machine position at the end
+[G38.2](Probing-Description-and-Operation) | _axes_, F | Straight probe | Build 449. Probe toward the X, Y and/or Z point until the probe input trips. G38.3-G38.5 are not supported
+G40 | | Cancel cutter radius compensation | Accepted and ignored (cutter compensation is not supported)
+G43.1 | _axes_ | Set tool length offset | Build 449. Axis words set the tool offset; they do not cause a move
+G49 | | Cancel tool length offset | Build 449
 [G30](#g28-g281-g30-g301-go-to-predefined-position) | _axes_ | Go to G30.1 position | Optional axes specify an intermediate point
 [G30.1](#g28-g281-g30-g301-go-to-predefined-position) | | Set position for G30 | The current machine position is recorded (No parameters are provided)
 G53 | | Select absolute coordinates | Non-Modal: Applies only to current block
@@ -43,6 +49,8 @@ G59 | | Select coord system 6 |
 G80 | | Cancel motion mode |
 G90 | | Set absolute mode |
 G91 | | Set incremental mode |
+G90.1 | | Arc IJK absolute mode | Build 449. Arc centers I, J, K are absolute coordinates
+G91.1 | | Arc IJK incremental mode | Build 449. Arc centers I, J, K are offsets from the start point (default)
 G92 | _axes_ | Set origin offsets |
 G92.1 | | Reset origin offsets |
 G92.2 | | Suspend origin offsets |
@@ -50,10 +58,12 @@ G92.3 | | Resume origin offsets |
 G93 | | Set inverse feedrate mode |
 G94 | | Cancel inverse feedrate mode |
 
+_Build 449: any other G code, including G95, is rejected with status 131. M48, M49, M50 and M51 are rejected with status 132, and any other unlisted M code also returns 132._
+
  Mcode | Parameter |Command | Description
 ------|-----------|--------|-------------
 M0 | | Program stop |
-M1 | | Program stop | Optional program stop switch is not implemented so M1 is equivalent to M0
+M1 | | Optional program stop | Optional program stop switch is not implemented so M1 is equivalent to M0. _Build 449: M1 stops only when the optional stop switch `$os` is 1; with `$os=0` (the default) M1 does nothing._
 [M2](#m2-m30-program-end) | | Program end |
 [M30](#m2-m30-program-end) | | Program end |
 M60 | | Program stop |
@@ -68,6 +78,7 @@ M9 | | All coolant off | Note that mist and flood share the same Coolant ON/OFF 
 [M115](#m115-get-firmware-version-and-capabilities) | | Get Firmware | Report the current firmware, version and capabilities
 [M201.3](#m2013-set-jerk) | _axes_ | Set axes jerk | Set transient axis jerk rate 
 [M400](#m400-wait-for-current-moves-to-finish) | | Finish moves | Wait for current moves to finish
+M105 | | Report ADC input 3 | Build 449. Returns the raw reading of ADC input 3 (`ADC3:n` in text mode, `adc3` in JSON)
 
  Other | Parameter |Command | Description
 ------|-----------|--------|-------------
@@ -76,11 +87,15 @@ N | line number | label gcode block | Line numbers are allowed, handled, and may
 [;](#gcode-comments) | comment | alternate comment | A semicolon is an alternate way to delimit a comment. This is not Gcode "standard", but is used by Mach and some Reprap codes. (available as of build 378.05)
 (msg....) | message | gcode message | Gcode messages are comments that begin with the characters `msg` (case insensitive). These will be echoed to the operator
 
+_Build 449: the word letters accepted in a block are G, M, T, F, P, S, X, Y, Z, A, B, C, I, J, K, L, R and N. A block with any other word letter (for example D, H, Q, E or U) is rejected with status 131 and none of it is executed; this is an error for that line, not an alarm._
+
 
 # Gcode Reference
 Some of the more complicated commands are described here. Much of this is shamelessly cribbed from the [LinuxCNC Gcode pages](http://www.linuxcnc.org/docs/2.4/html/gcode_main.html)<br>
 
 ## G10 Set Parameters (Offsets)
+_Build 449 supports G10 L2 and G10 L20. P must be an integer 0-6; P0 selects the coordinate system currently in use, P1-P6 select G54-G59 (other P values: status 161). A missing L word returns status 172 and any L other than 2 or 20 returns 173. G10 L20 sets the offset so that the current position reads as the given axis value. Offsets set by G10 are saved to EEPROM once the machining cycle ends._
+
 Currently the only G10 command supported is G10 L2, which is used to set coordinate offsets. Use Pn to select coordinate system 1-6 (G54 - G59, respectively), and one or more axis value to set the offset for that axis. The format is:
 <pre>
 G10 L2 P1 X0 Y0 Z0 A0 B0 C0  - set G54 offsets to zero, making G54 act as persistent absolute coordinates
@@ -158,6 +173,8 @@ https://youtu.be/6SBDApObbz0
 
 ## M400 Wait for current moves to finish
 Some Gcode generating application (e.g. [OpenPnP](https://openpnp.org/)) need to interact in real-time with the machine. One example: A camera is moved to a location, then Computer Vision is used. Obviously, the application needs to know when the camera has arrived, before it can take a picture.  
+
+_Build 449: M400 must be alone on its line (an N line number may precede it); otherwise the line is rejected with status 106. In JSON mode the reply `{"r":{"gc":"M400"},"f":[...]}` (with `tid` if the request had one) is sent once motion has completed. If the machine is alarmed while waiting, the reply is sent at once with status 204, 205 or 206._
 
 `M400` blocks all further command processing, until the move buffers have drained. The acknowledgement "tinyg ok>" is only reported once this has happened. The application can therefore synchronize itself efficiently with TinyG.  
 
