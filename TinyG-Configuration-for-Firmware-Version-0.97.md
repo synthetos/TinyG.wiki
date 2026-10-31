@@ -114,7 +114,7 @@ Setting | Description | Notes
 [$jv](#jv---set-json-verbosity) | JSON verbosity | 0=silent ... 5=verbose (see details)
 [$js](#js---set-json-syntax) | JSON syntax | 0=relaxed, 1=strict
 [$tv](#tv---set-text-mode-verbosity) | Text mode verbosity | 0=silent, 1=verbose
-[$qv](#qv---queue-report-verbosity) | Queue report verbosity | 0=off, 1=filtered, 2=verbose
+[$qv](#qv---queue-report-verbosity) | Queue report verbosity | 0=off, 1=filtered, 2=verbose. Build 449: 0=off, 1=single (`qr` only), 2=triple (`qr`, `qi`, `qo`)
 [$sv](#sv---status-report-verbosity) | Status report verbosity | 0=off, 1=filtered, 2=verbose
 [$si](#si---status-interval) | Status report interval | in milliseconds (50 ms minimum interval). Build 449: 100 ms minimum; smaller values are set to 100
 [$ic](#ic---ignore-cr-or-lf-on-rx) | Ignore CR / LF on RX | REMOVED IN 0.97. Not needed.
