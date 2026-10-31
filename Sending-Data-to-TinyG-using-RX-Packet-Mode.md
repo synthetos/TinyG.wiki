@@ -1,5 +1,10 @@
 Build 446.xx and later supports packet mode serial transmission. This greatly simplifies communication from the host to TinyG and provides some other advantages.
 
+## Switching modes at runtime (edge-0.97 build 449)
+_Fixed in edge-0.97 build 449 (E079): earlier builds could drop or replay buffered lines across a switch._
+
+`{rxm:0}` and `{rxm:1}` can be sent at any time. Lines that were already buffered when the switch is processed, including a line that is only partly received, are kept and run in order. Because `rxm` is saved to EEPROM, wait for the `{rxm:...}` response before sending the next line: on the Xmega the EEPROM write blocks interrupts, so bytes that arrive during it are lost (this applies to every saved setting; see [TinyG Command Line](TinyG-Command-Line)).
+
 ## Theory of Operation
 As of 446.xx TinyG supports two types of serial communications - streaming mode and packet mode.
 ### Streaming Mode
