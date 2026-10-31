@@ -224,4 +224,19 @@ _ps | _ps1 | Position motor steps: mr.position_steps[motor]
 _ns | _ns1 | Encoder steps: mr.encoder_steps[motor]
 _es | _es1 | Encoder error in steps: &mr.encoder_error[motor]
 
+_Build 449 defines these diagnostic groups instead of the two rows above (`_ns` does not exist):_
+
+group | example | description
+------|-------|-------------
+_te | _tex | Target endpoint for axis: mr.target[axis]
+_tr | _trx | Target runtime for axis: mr.gm.target[axis]
+_ts | _ts1 | Target motor steps: mr.target_steps[motor]
+_ps | _ps1 | Position motor steps: mr.position_steps[motor]
+_cs | _cs1 | Commanded (delayed) motor steps: mr.commanded_steps[motor]
+_es | _es1 | Encoder steps: mr.encoder_steps[motor]
+_xs | _xs1 | Correction steps applied: st_pre.mot[motor].corrected_steps
+_fe | _fe1 | Following error in steps: mr.following_error[motor]
+
+_All are read-only. Motor groups exist for motors 1-4 on TinyG v8._
+
 These will show up as JSON in status reports or can be invoked from the command line individually or in groups. Examples: `$_te` or `$_tex`
