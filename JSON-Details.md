@@ -60,9 +60,9 @@ Request | Response | Description
 {"x":n} | {"r":{"x":{"am":1,"vm":16000.000,"fr":16000.000,.... | get entire X axis group
 
 ### Setting Configuration Parameters (like a POST)
-To set a parameter pass an object with the value to be set. The value applied is returned in the response. The response value may be different than the requested valued in some cases. For example, an attempt to set a status report interval less than the minimum will return the minimum interval. Trying to set a read-only value will return that value; for example, firmware version. In some other cases a value of 'false' will be returned.
+To set a parameter pass an object with the value to be set. The value applied is returned in the response. The response value may be different than the requested valued in some cases. For example, an attempt to set a status report interval less than the minimum will return the minimum interval. Trying to set a read-only value will return that value; for example, firmware version. In some other cases a value of 'false' will be returned. The following are examples of valid set commands. All requests and responses are on a single line of text (even if the table below wraps on your display).
 
-_In build 449 an attempt to set a read-only value (for example `fv`) fails with status 104 (parameter is read-only), and the minimum status report interval is 100 ms._ The following are examples of valid set commands. All requests and responses are on a single line of text (even if the table below wraps on your display).
+_In build 449 an attempt to set a read-only value (for example `fv`) fails with status 104 (parameter is read-only), and the minimum status report interval is 100 ms._
 
 Request | Response | Description
 ---------|--------------|-------------
