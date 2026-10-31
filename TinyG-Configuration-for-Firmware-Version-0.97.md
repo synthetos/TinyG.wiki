@@ -77,6 +77,12 @@ $p1wpl | Counter clockwise phase low | 0.000 to 1.000
 $p1wph | Counter clockwise phase high | 0.000 to 1.000
 $p1pof | Phase off | 0.000 to 1.000 used to set OFF phase for PWM devices that are not off at 0 phase
 
+_Build 449, how the PWM output follows the spindle (also used for laser power):_
+* _With M3 the duty cycle is `$p1cpl + (S - $p1csl) / ($p1csh - $p1csl) * ($p1cph - $p1cpl)`, with S first clamped to `$p1csl`..`$p1csh`. M4 uses the `$p1w..` values the same way. M5, and any alarm, shutdown or panic, set the duty cycle to `$p1pof`._
+* _Duty cycle values must be 0.000 to 1.000; a computed value outside that range is not applied and the output keeps its previous duty cycle. `$p1csh` must differ from `$p1csl`._
+* _`$p1frq` (about 8 Hz to 125 kHz) is applied at power up and reset only._
+* _M3, M4, M5 and S are queued with the moves and the planner stops motion at each of them, so the PWM value cannot change on the fly during continuous motion (for example for laser power ramping)._
+
 ## System Group
 The system group contains the following global machine and communication settings. The system group can be listed by requesting `$sys`  or {"sys":""} in JSON mode
 
@@ -87,7 +93,7 @@ Setting | Description | Notes
 --------|-------------|-------
 [$fb](#fb---firmware-build-number) | Firmware build | Read-only value, e.g. 435.05
 [$fv](#fv---firmware-version) | Firmware version | Read-only value, e.g. 0.97
-[$hp](#hp---hardware-platform) | Hardware platform | Read-only value, 1=Xmega, 2=Due, 3=v9(ARM)
+[$hp](#hp---hardware-platform) | Hardware platform | Read-only value, 1=Xmega, 2=Due, 3=v9(ARM). _Build 449: `$hp` can be set and is saved to EEPROM_
 [$hv](#hv---hardware-version) | Hardware version | Read-write value, set this to to 6 for v6 and earlier boards, 7 or 8 for v7 and v8 boards, respectively. Defaults to 8
 [$id](#id---unique-board-identifier) | Unique ID | Each board has a read-only unique ID
 
@@ -205,7 +211,7 @@ This is a decimal number which is often 1.8 degrees per step, but should reflect
 </pre>
 
 ### $1TR - Travel per Revolution
-TR needs to be set to the distance the mapped axis will move for one revolution of the motor. - e.g. if motor 1 is mapped to the X axis, then $1tr applies to the Xaxis. If the machine is in mm mode (G21) the TR value for XYZ axes should be entered in mm. If in inches mode (G20) XYZ should be entered in inches. ABC axes are always entered in degrees. See examples below.
+TR needs to be set to the distance the mapped axis will move for one revolution of the motor. - e.g. if motor 1 is mapped to the X axis, then $1tr applies to the Xaxis. If the machine is in mm mode (G21) the TR value for XYZ axes should be entered in mm. If in inches mode (G20) XYZ should be entered in inches. ABC axes are always entered in degrees. See examples below. _Build 449: `$1tr` is converted from inches in G20 for every motor, including motors mapped to A, B or C; enter TR for rotary axes while in G21._
 
 For XYZ the travel-per-revolution value is usually the result of the lead screw pitch or pulley circumference.
 * A 10 thread-per-inch (TPI) leadscrew moves 0.100" per revolution. TR in inches would be 0.100, or 2.54 in mm mode.
@@ -447,7 +453,7 @@ $st=0   - Normally Open switches (NO)
 $st=1   - Normally Closed switches (NC)
 </pre>
 
-Note that probing cycles (G38.2) will work regardless of the switch setting. Probing (currently) assumes a normally open switch in the Z minimum position. During the probe cycle switches are set to NO (and ignored). They are restored to their actual $st setting when probing is complete.
+Note that probing cycles (G38.2) will work regardless of the switch setting. Probing (currently) assumes a normally open switch in the Z minimum position. During the probe cycle switches are set to NO (and ignored). They are restored to their actual $st setting when probing is complete. _Build 449: the probe is the one X, Y or Z switch input whose mode is 4, and its polarity is set by `$prbp`, independently of `$st`. Other switches keep their limit function during the probe. See [Probing](Probing-Description-and-Operation)._
 
 ### $MT - Motor Power Timeout
 Sets the number of seconds motors will remain powered after the last 'event'. E.g. set to 60 to keep motors powered for 1 minute after a move completes. Only applies to motors with power management modes that actually time out the motors (modes 2 and 3). See also $ME and $MD commands, further down this page.
@@ -495,7 +501,7 @@ $tv=1      - Verbose - returns OK and error responses
 </pre>
 
 ### $QV - Queue Report Verbosity
-Queue reports return the number of available buffers in the planner queue. The planner queue has 28 buffers and therefore can have as many as 28 Gcode blocks queued for execution. An empty queue will report 28 available buffers. A full one will report 0.
+Queue reports return the number of available buffers in the planner queue. The planner queue has 28 buffers and therefore can have as many as 28 Gcode blocks queued for execution. An empty queue will report 28 available buffers. A full one will report 0. _Build 449: the planner pool has 32 buffers, and a new input line is read only while at least 12 are free._
 
 Using the planner queue depth as a way to manage flow control when sending a Gcode file is actually a much better way than managing the serial input buffer. If you keep the planner full to about 2 blocks available it will run really smoothly. You also want to make sure the queue doesn't starve, say - more than 20 blocks available.
 
@@ -503,6 +509,7 @@ Verbosity settings are:
 <pre>
 $qv=0      - Silent - queue reports are off
 $qv=1      - Single - returns reports when depth changes and is above hi water mark or below low water mark
+           (build 449: there are no water marks; a report is requested every time buffers are added or removed, throttled while arcs are being generated)
 $qv=2      - Triple - returns queue reports for every block queued to the planner buffer
 </pre>
 
@@ -647,9 +654,9 @@ Offsets can be displayed individually
 Note: the G54-G59 settings are persistent settings that are preserved between resets (i.e. in EEPROM), unlike the G92 origin offset settings and the G28 and G30 "go home" settings which are just in the volatile Gcode model and are thus not preserved.
 
 #### G10 Operation
-Gcode provides the G10 L2 command to perform this same coordinate system offset setting function. Coordinate offsets can be set from Gcode using the G10 command, e.g. G10 P2 L2 X20.000 - the P word is the coordinate system numbered 1-6, the L word =2 is according to standard, but is ignored by TinyG (for now)
+Gcode provides the G10 L2 command to perform this same coordinate system offset setting function. Coordinate offsets can be set from Gcode using the G10 command, e.g. G10 P2 L2 X20.000 - the P word is the coordinate system numbered 1-6, the L word =2 is according to standard, but is ignored by TinyG (for now). _Build 449: the L word is required and must be 2 or 20 (status 172 / 173); see [G10](Gcode-Support#g10-set-parameters-offsets)._
 
-TinyG does not persist G10 settings, however. This is not in accordance with the [Gcode spec](https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&ved=0CEkQFjAA&url=http%3A%2F%2Fciteseerx.ist.psu.edu%2Fviewdoc%2Fdownload%3Fdoi%3D10.1.1.141.2441%26rep%3Drep1%26type%3Dpdf&ei=rm7UULm2F6ex0AH1sICQDA&usg=AFQjCNH72m_sRg2TycD-8cf8d40FZ6Co_g&sig2=MrjWabHA5YwPsWtrj2TtOA&bvm=bv.1355534169,d.dmQ). Any G10 settings that are provided will be used until reset, power cycle, or they are overwritten by a $g5xx command or another G10 command.
+_Build 449: offsets set with G10 are saved to EEPROM once the machining cycle ends._ TinyG does not persist G10 settings, however. This is not in accordance with the [Gcode spec](https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=1&ved=0CEkQFjAA&url=http%3A%2F%2Fciteseerx.ist.psu.edu%2Fviewdoc%2Fdownload%3Fdoi%3D10.1.1.141.2441%26rep%3Drep1%26type%3Dpdf&ei=rm7UULm2F6ex0AH1sICQDA&usg=AFQjCNH72m_sRg2TycD-8cf8d40FZ6Co_g&sig2=MrjWabHA5YwPsWtrj2TtOA&bvm=bv.1355534169,d.dmQ). Any G10 settings that are provided will be used until reset, power cycle, or they are overwritten by a $g5xx command or another G10 command.
 
 ## Commands
 These commands cause various actions, and are not technically "settings".

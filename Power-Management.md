@@ -54,9 +54,9 @@ These commands affect all motors.
 
 Setting | Description | Notes
 --------|-------------|-----------------------------
-$md(=N) | Disable motors | $md will disable all motors. Set N = 1-4 to disable motor N only
-$me(=N) | Enable motors | $me will enable all motors. Set N = 1-4 to enable motor N only
-$mt | Set motor enable timeout | In seconds, up to 1 million seconds
+$md(=N) | Disable motors | $md will disable all motors. Set N = 1-4 to disable motor N only. _Build 449: N above 4 fails with status 110._
+$me(=N) | Enable motors | $me will enable all motors. Set N = 1-4 to enable motor N only. _Build 449: N is not a motor number. `$me` (or `$me=0`) energizes the motors with the normal `$mt` idle timeout; `$me=N` keeps all motors energized for N seconds (up to 4294967; larger values fail with status 110)._
+$mt | Set motor enable timeout | In seconds, up to 1 million seconds. _Build 449: clamped to 0.1 - 4294967 seconds._
 $pwr | Report enable states | PWR returns all motor enables states. This is like a virtual motor LED that returns 1 if motor N is enabled (LED is lit), 0 if not
 $pwr1 | Report enable state | PWRn returns a single motor state
 
