@@ -77,6 +77,8 @@ The A inputs (if otherwise unused) can also be used as a limit.
 
 When a limit switch is tripped the board is reset and will not exit until either a manual reset is pushed or a hard reset is sent via the serial interface. A hard reset is the Control x character.
 
+_Changed in edge-0.97 build 449: a limit switch puts the machine in ALARM with status 203 and the detail `input N` (N is the switch input number). Spindle and coolant are turned off and queued moves are flushed. The alarm is cleared with `{clear:n}` or `$clear`; a reset is not required. See [Alarms](TinyG-Alarms). Limit switches are not tested while the machine is already in ALARM, SHUTDOWN or PANIC._
+
 ### Switch Configuration
 It is mandatory that the switch configuration settings match the physical switch configuration otherwise homing simply won't work. In the case of NC switches the entire machine may be rendered inoperative if these settings are not in alignment.
 
@@ -85,6 +87,9 @@ The following switch settings are supported:
 * 1=Homing-only - Switch is active during homing but has no effect otherwise
 * 2=Limits-only - Switch is not active in homing but will act as a kill switch during normal operation.
 * 3=Homing-and-limits - Switch is active during homing and acts as kill switch during normal operation.
+* 4=Probe - Switch is the G38.2 probe input (build 449). Exactly one X, Y or Z input may be set to 4. See [Probing](Probing-Description-and-Operation).
+
+Values above 4 fail with status 110 (build 449).
 
 The following settings are used for switch configuration.
 
