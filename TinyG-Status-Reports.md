@@ -52,6 +52,8 @@ It's also worth noting that any variable can be independently queried as an indi
 ### Text Mode On-Demand Status Reports
 Enter a `?` to get a status report in text mode.
 
+_Build 449: a `?` on a line by itself requests a status report. If a `?` is followed by more text on the same line (for example a status request typed just before a command), the `?` is dropped and the rest of the line is run as if it had been sent alone; such a line is queued as Gcode or as a command according to what follows the `?`._
+
 ### Text Mode Automatic Status Reports
 Automatically generated status reports may enabled with `$sv=1` or `$sv=2` and a corresponding status interval `$si=250` set in milliseconds. Reports will be generated for each new command entered, during movement every N milliseconds, and when the machine has stopped (i.e. at the end of the final move in the buffer).
 
