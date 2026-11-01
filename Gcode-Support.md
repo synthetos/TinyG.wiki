@@ -89,7 +89,7 @@ M105 | | Report ADC input 3 | Build 449. Returns the raw reading of ADC input 3 
 N | line number | label gcode block | Line numbers are allowed, handled, and may be reported back in status reports. Don't underestimate how useful this is for debugging Gcode files.
 [()](#gcode-comments) | [comment](#gcode-comments) | [gcode comment](#gcode-comments) | Gcode comments are supported. They are stripped and ignored, except for messages (below)
 [;](#gcode-comments) | comment | alternate comment | A semicolon is an alternate way to delimit a comment. This is not Gcode "standard", but is used by Mach and some Reprap codes. (available as of build 378.05)
-(msg....) | message | gcode message | Gcode messages are comments that begin with the characters `msg` (case insensitive). These will be echoed to the operator
+(msg....) | message | gcode message | Gcode messages are comments that begin with the characters `msg` (case insensitive). These will be echoed to the operator. _Edge-next 450.01: in text mode every message is printed once, on the reply to its own line; earlier builds could drop it (after a status report or a `$` query) or print the previous line's message again (E167)._
 
 _Build 449: the word letters accepted in a block are G, M, T, F, P, S, X, Y, Z, A, B, C, I, J, K, L, R and N. A block with any other word letter (for example D, H, Q, E or U) is rejected with status 131 and none of it is executed; this is an error for that line, not an alarm._
 

@@ -44,6 +44,8 @@ g30x | G30 position | X axis G30 saved position
 
 It's worth noting that any gettable variable can be put in a status report - the above variables are listed as they represent the Gcode model state. For example `fv` would return the firmware version, but this would not change.
 
+_Edge-next 450.01: every position in one status report, in one `pos`, `mpo` or `ofs` group read, and in an M114 reply, is taken from the same instant (with its units and offsets). Earlier builds read each axis separately while the machine moved, so a report could combine two moments and show a point off the programmed path (E166)._
+
 _Build 449: while a cycle is running but motion has not started yet (for example a move or arc that is queued but not executing, or a paused program), `pos`, `mpo` and `ofs` report the position the machine is actually at, not the end point of the queued move._
 
 It's also worth noting that any variable can be independently queried as an individual variable, and axis variables (e.g. pos, G55) can be queried as a group, e.g. `pos`, or `g55`
