@@ -75,7 +75,7 @@ Code | Label | Description
 <a name="10">10</a> | FILE_SIZE_EXCEEDED
 <a name="11">11</a> | NO_SUCH_DEVICE
 <a name="12">12</a> | BUFFER_EMPTY
-<a name="13">13</a> | BUFFER_FULL | Serial input was lost: the host overran the 250-byte receive buffer. The line never runs; the first one raises ALARM ("input lost"). See [Flow Control](Flow-Control-and-Footers#if-the-host-overruns-the-receive-buffer)
+<a name="13">13</a> | BUFFER_FULL | A buffer was full. With the ALARM "Buffer full non-fatal - input lost" (edge-next 450.01), serial input was lost: the host overran the 250-byte receive buffer, and that line never runs. See [Flow Control](Flow-Control-and-Footers#if-the-host-overruns-the-receive-buffer). Without that alarm it has other meanings: for example a response too long for the output buffer, where the command may already have run
 <a name="14">14</a> | BUFFER_FULL_FATAL
 <a name="15">15</a> | INITIALIZING | initializing - not ready for use
 <a name="16">16</a> | ENTERING_BOOT_LOADER | emitted by boot loader, not TinyG
