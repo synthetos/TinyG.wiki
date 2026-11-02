@@ -132,6 +132,15 @@ The number of line buffers available is returned as the third (last) number in t
 
 The buffer count can be tested this way, but realize that the only truly accurate count will be if the job has stalled. Otherwise the asynchronous nature of the communications and processing may be off by one. However, if you see there are only 0 or 1 buffers available it may be a good idea to back off sending until the buffer count comes back up to 4 or 5 in subsequent response footers. 
 
+## Starting a Session
+
+A host that disconnects in the middle of sending a line (a closed program or browser tab, a pulled cable) leaves the start of that line in the board's receive buffer. When a `{` arrives after the unfinished line has had no new byte for about a second, the board drops the unfinished line and the `{` starts a new one. Otherwise the next bytes are added to the unfinished line, and the joined line runs when its line end arrives.
+
+* Open every session with a JSON line, for example `{sr:null}`.
+* Check that the reply to that first line contains `sr`. A G-code reply instead (`{"r":{},"f":[...]}` with no `sr`) means an unfinished line from before was joined to it and ran; the machine may have moved.
+* A host that reconnects within a second can still have its first line joined to an unfinished one. If that unfinished line ends inside a comment (`G0 X0.5 (rough`), everything joined to it is comment and the move runs as it stands.
+* Send whole lines. A pause of about a second just before a `{` inside a line also drops everything before the `{`.
+
 # Backgrounder: The "Bucket Brigade" Problem
 
 [![Bucket Brigade](http://www.stepneyct.org/history/ht/images/stop_17e_430x195.jpg)](http://www.stepneyct.org/history/ht/stop17.html)
