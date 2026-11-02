@@ -31,7 +31,7 @@ G19 | | Select YZ plane |
 [G28.3](https://github.com/synthetos/TinyG/wiki/Homing-and-Limits-Description-and-Operation#g283---set-absolute-position) | _axes_ | Set Absolute Position | Set axis to zero or other value. Use to zero axes that cannot otherwise be homed
 G28.4 | _axes_ | Homing cycle without setting position | Build 449. Runs the G28.2 homing sequence but does not set the machine position at the end
 [G38.2](Probing-Description-and-Operation) | _axes_, F | Straight probe | Build 449. Probe toward the X, Y and/or Z point until the probe input trips. G38.3-G38.5 are not supported
-G40 | | Cancel cutter radius compensation | Accepted and ignored (cutter compensation is not supported)
+[G40](#g40-g41-g42-cutter-radius-compensation-not-supported) | | Cancel cutter radius compensation | Accepted and ignored (cutter compensation is not supported)
 G43.1 | _axes_ | Set tool length offset | Build 449. Axis words set the tool offset; they do not cause a move
 G49 | | Cancel tool length offset | Build 449
 [G30](#g28-g281-g30-g301-go-to-predefined-position) | _axes_ | Go to G30.1 position | Optional axes specify an intermediate point
@@ -129,6 +129,19 @@ Example of use:
 Example:
 * Go back to X0Y0
 * Send G91 G28 Z10 - this will move to x100 y100. The tool will initially lift z by 10 mm (or inches); G91 is used to set relative mode for this command.
+
+## G40, G41, G42 Cutter Radius Compensation (not supported)
+
+TinyG does not offset the toolpath by the tool radius. G40 (compensation off) is accepted and ignored, so programs that cancel compensation in their header run normally. G41 and G42 (compensation left and right) are rejected with status 131 like any other unsupported G code, so a program that relies on them stops instead of cutting the wrong path.
+
+This is deliberate, for edge-next (build 450) and later on the ATxmega192A3:
+
+- CAM output already carries the offset. Fusion, Vectric, Carbide Create and similar posts generate the path for the tool diameter (computer compensation) and emit G40; controller compensation is only needed to trim for tool wear at the machine.
+- It needs lookahead geometry on every line: corner intersections with the next move, offset arcs, entry and exit moves, and detection of inside corners tighter than the tool radius, where a mistake gouges the part.
+- The xmega has no floating-point hardware and dense files already limit the board by how many lines per second it can plan. Compensation would add float work to every line and lower that rate.
+- Without compensation a tool table needs only lengths; tool diameter has no use in the firmware.
+
+Tool length is supported: G43.1 sets the tool length offset directly from axis words (e.g. `G43.1 Z12.5`) and G49 cancels it. G43 with an H word (offset from a tool table) is not supported; a host can send G43.1 with the length from its own tool library instead.
 
 ## G61, G61.1, G64 Path Control Modes
 TinyG supports exact path mode (G61) and exact stop mode (G61.1). G64 is recognized, but is treated as exact path mode. In exact stop mode motion will stop between each Gcode block. In exact path mode the exact path is followed (i.e. corners are not rounded). The velocity at the points joining 2 blocks is controlled to keep the change in direction between the blocks within centripetal acceleration limit set by $JA. Please see [here](https://github.com/synthetos/TinyG/wiki/Configuration#xjd---junction-deviation) for an explanation.
