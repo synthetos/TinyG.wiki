@@ -146,6 +146,14 @@ A status report may contain one or more of the following attributes. The [token]
 [frmo] feed_rate_mode     - 0=units-per-minute-mode, 1=inverse-time-mode
 [hold] hold_state         - 0=off, 1=sync, 2=plan, 3=decel, 4=holding, 5=end-hold
 
+[spe]  spindle_enable     - 1 = spindle output on (M3 or M4 in effect), 0 = off
+[spc]  spindle_control    - 0 = off, 1 = CW (M3), 2 = CCW (M4)
+[spd]  spindle_direction  - direction last driven: 0 = CW, 1 = CCW; kept while the spindle is off
+[sps]  spindle_speed      - speed in use: S after the p1csl..p1csh (CW) or p1wsl..p1wsh (CCW) limits, 0 while off.
+                            This is the commanded speed: TinyG has no spindle speed sensor
+[cof]  flood_coolant      - 1 = flood coolant on (M8), 0 = off
+[com]  mist_coolant       - 1 = mist coolant on (M7), 0 = off. On the v8 board mist and flood drive the same pin
+
 [posx] x work position    - X work position in prevailing units (mm or inch)
 [posy] y work position        Reports position in current coordinate system
 [posz] z work position        and with any G92 offsets in effect
@@ -182,6 +190,8 @@ A status report may contain one or more of the following attributes. The [token]
 [g92b] g92b
 [g92c] g92c
 </pre>
+The spindle and coolant values report the outputs as they are now. M3, M4, M5, S, M7, M8, M9, M2 and M30 are queued with the moves and take effect when the moves before them have run, so a command behind a move shows only once it has run. Each value in a report is read separately: a report taken just as a queued command runs can mix values from before and after it (for example spe 0 with sps above 0), so do not treat a single report as an interlock or as proof that the spindle has stopped. The names match g2core.
+
 Additionally, any valid token may be listed in a status report. For example, "g54x" will return the X offset in the G54 coordinate system (coordinate system #1). "fv" would return the firmware version.
 
 ### Status Report Values
