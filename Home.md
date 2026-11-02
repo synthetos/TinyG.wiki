@@ -18,6 +18,11 @@ There is also a [TinyG Development Google Group](https://groups.google.com/forum
 
 Please come visit / join any or all of the above.
 
+### edge-next: the 2026 update
+[![TinyG edge-next, 2026 update](images/tinyg-edge-next-2026.png)](https://github.com/synthetos/TinyG/tree/edge-next)
+
+`edge-next` (firmware build 450) is the next TinyG firmware: more than a hundred fixes to motion planning, feedhold, homing, probing, G-code parsing, serial input and flow control, and settings storage, most of them tested on real TinyG v8 boards. It is experimental: read the warnings in the [edge-next readme](https://github.com/synthetos/TinyG/tree/edge-next) before flashing, and use `master` for production.
+
 ### Getting Started and Basic Setup
 * [What is TinyG?](What-is-TinyG) -  A hardware and software description
 * [TinyG Start Page](TinyG-Start)
