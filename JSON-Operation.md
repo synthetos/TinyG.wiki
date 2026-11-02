@@ -126,6 +126,8 @@ We recommend using relaxed mode if your parser can accept it on the responses.
 ### More
 See [JSON Detail](https://github.com/synthetos/TinyG/wiki/JSON-Details) for more information
 
+See [Runtime Session (rt)](Runtime-Session-(rt)) for the per-session heartbeat and quiescence token.
+
 # Random Notes
 _NOTE 1: In text mode the differences in units are obvious in the responses. In JSON there is no inherent units indication - so best to issue {"gc":"g20"} or {"gc":"g21"} at the start of every config session._
 

@@ -137,6 +137,7 @@ The buffer count can be tested this way, but realize that the only truly accurat
 A host that disconnects in the middle of sending a line (a closed program or browser tab, a pulled cable) leaves the start of that line in the board's receive buffer. When a `{` arrives after the unfinished line has had no new byte for about a second, the board drops the unfinished line and the `{` starts a new one. Otherwise the next bytes are added to the unfinished line, and the joined line runs when its line end arrives.
 
 * Open every session with a JSON line, for example `{sr:null}`.
+* To keep track of the board between commands, a host can turn on the idle heartbeat and install a quiescence token; see [Runtime Session (rt)](Runtime-Session-(rt)).
 * Check that the reply to that first line contains `sr`. A G-code reply instead (`{"r":{},"f":[...]}` with no `sr`) means an unfinished line from before was joined to it and ran; the machine may have moved.
 * A host that reconnects within a second can still have its first line joined to an unfinished one. If that unfinished line ends inside a comment (`G0 X0.5 (rough`), everything joined to it is comment and the move runs as it stands.
 * Send whole lines. A pause of about a second just before a `{` inside a line also drops everything before the `{`.
