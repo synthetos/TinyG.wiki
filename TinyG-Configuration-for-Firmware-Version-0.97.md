@@ -449,6 +449,9 @@ Read-only value.
 ###Global System Settings
 
 ### $JA - Junction Acceleration
+
+Junction acceleration must be finite and greater than zero. Zero and negative values are refused with status 108 (value below minimum). A value that cannot remain positive and finite after conversion to millimeters is refused with status 110 (value out of range). The previous setting is kept when the write is refused.
+
 In conjunction with the global $jd setting sets the cornering speed. See $jd for explanation
 
 <pre>
