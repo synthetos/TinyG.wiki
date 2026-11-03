@@ -96,6 +96,10 @@ _Build 449: the word letters accepted in a block are G, M, T, F, P, S, X, Y, Z, 
 
 # Gcode Reference
 
+## G93 inverse-time duration
+
+In G93 mode, F specifies the inverse of the requested move duration in minutes: `duration = 1/F`. Supply a positive F on each feed move. The requested duration must not exceed approximately 178,957 minutes (124 days); a longer finite duration is refused with status 110 (value out of range), before it is scheduled. Missing or nonpositive inverse-time feed, or a reciprocal that cannot be represented, returns status 142 (feed rate not specified). Return to G94 for ordinary units-per-minute feeds.
+
 ## Very small arcs
 
 An accepted G2 or G3 arc whose generated chords are all too short to produce a planner move completes without motion. It does not leave the machine waiting in a running cycle. A sub-resolution full circle is therefore not evidence of a physical revolution; choose geometry large enough for the configured machine resolution.
