@@ -5,7 +5,7 @@ The runtime session family `rt` holds state that belongs to the current host ses
 Command | Effect
 --------|-------
 `{rt:null}` | Read the family: `{"r":{"rt":{"hb":0,"qt":null,"up":1234,"flk":0,"flm":0,"flp":null,"flf":null}},...}`. `hb` heartbeat interval in seconds (0 = off), `qt` the quiescence token or null, `up` seconds since the board started, `flk`..`flf` the [feed-limit report](#feed-limit-report).
-`{rt:{hb:N}}` | Heartbeat every N seconds while idle, N = 1 to 60. `{rt:{hb:0}}` turns it off.
+`{rt:{hb:N}}` | Heartbeat every N **seconds** while idle, N = 1 to 60. `{rt:{hb:0}}` turns it off. A whole number above 60 is refused with status 110, a fraction or a string with 116; `true` counts as 1.
 `{rt:{qt:"<32 hex digits>"}}` | Install a quiescence token (below).
 `{rt:{qt:null}}` | Read the token alone.
 `{rt:{flk:null,flm:null,flp:null,flf:null}}` | Read the feed-limit report alone (any subset of the four).
