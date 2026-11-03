@@ -59,6 +59,8 @@ _Build 449: a `?` on a line by itself requests a status report. If a `?` is foll
 ### Text Mode Automatic Status Reports
 Automatically generated status reports may enabled with `$sv=1` or `$sv=2` and a corresponding status interval `$si=250` set in milliseconds. Reports will be generated for each new command entered, during movement every N milliseconds, and when the machine has stopped (i.e. at the end of the final move in the buffer).
 
+`$si` accepts integer milliseconds from 100 through 2,147,483,647. Smaller nonnegative values are raised to 100 and echoed; larger values are refused with status 110 and leave the old interval unchanged. Scheduling continues across clock rollover. A pending report keeps its captured interval; a new interval applies to later requests.
+
 Filtered status reports `$sv=1` return only variables that have changed since the previous report. This saves serial bandwidth and host processing time. We recommend using filtered reports.
 <pre>
 $sv=0      turn off automatic status reports

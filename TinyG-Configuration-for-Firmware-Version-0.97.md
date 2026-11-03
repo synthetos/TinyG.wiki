@@ -572,7 +572,7 @@ $sv=2      - Verbose  - returns all values in status reports
 </pre>
 
 ### $SI - Status Interval
-The minimum is 100 ms. Trying to set a value below the minimum will set the minimum value.
+The interval is an integer from 100 through 2,147,483,647 ms. A smaller nonnegative value is raised to 100 ms and the applied value is returned. A value above the maximum is refused with status 110, leaving the previous interval unchanged. Report scheduling uses elapsed time, so system-clock rollover does not trigger an early report or an extended wait. A pending report keeps the interval captured when it was requested; a changed setting applies to later requests.
 <pre>
 $si=250    - Status interval in milliseconds
 </pre>

@@ -62,14 +62,14 @@ Request | Response | Description
 ### Setting Configuration Parameters (like a POST)
 To set a parameter pass an object with the value to be set. The value applied is returned in the response. The response value may be different than the requested valued in some cases. For example, an attempt to set a status report interval less than the minimum will return the minimum interval. Trying to set a read-only value will return that value; for example, firmware version. In some other cases a value of 'false' will be returned. The following are examples of valid set commands. All requests and responses are on a single line of text (even if the table below wraps on your display).
 
-_In build 449 an attempt to set a read-only value (for example `fv`) fails with status 104 (parameter is read-only), and the minimum status report interval is 100 ms._
+An attempt to set a read-only value (for example `fv`) fails with status 104 (parameter is read-only). The status interval ranges from 100 through 2,147,483,647 ms: smaller nonnegative values are raised to 100, and larger values are refused with status 110.
 
 Request | Response | Description
 ---------|--------------|-------------
 {"xvm":15000} | {"r":{"xvm":15000},"f":[1,0,14,9253]} | set X axis maximum velocity to 15000
 {"x":{"vm":15000}} | {"r":{"x":{"vm":15000},"f":[1,0,19,2131]}} | alternate form to set X axis maximum velocity to 15000
-{"si":250} | {"r":{"si":250.000},"f":[1,0,19,2131]} | Set status minimum interval to 250 ms. 
-{"si":10} | {"r":{"si":50.000},"f":[1,0,19,2131]} | Try to set status interval to 10 ms, but minimum was 50
+{"si":250} | {"r":{"si":250},"f":[2,0,11]} | Set status minimum interval to 250 ms; character-mode reply.
+{"si":10} | {"r":{"si":100},"f":[2,0,10]} | Request 10 ms; the applied minimum is 100 ms. Character-mode reply.
 {"fv":2.0} | {"r":{"fv":0.950},"f":[1,0,19,2131]} | The version stays at 0.95 despite your wishes :(
 
 ### Groups

@@ -51,9 +51,10 @@ Use these settings:
 Setting | Description | Notes
 --------|-------------|-------
 $sv | Status report verbosity | 0=off (disabled), 1=filtered (see next section heading), 2=verbose (on all the time)
-$si | Status report interval | in milliseconds (50 ms minimum interval)
+$si | Status report interval | integer milliseconds, 100 through 2,147,483,647
 
-NOTE: $si won't accept any values less than its minimum interval, which is 50 ms.<br>
+A nonnegative `$si` below 100 is raised to 100 ms and echoed. An interval above 2,147,483,647 ms is refused with status 110, leaving the previous value unchanged. Elapsed-time scheduling continues across system-clock rollover. A pending report retains its captured interval; interval changes apply to later requests.
+
 NOTE: The $sv setting does not apply to on-demand requested status reports. $sr (or {"sr:""} ) will always return a full status report.
 
 Here are some examples:
