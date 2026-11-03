@@ -205,6 +205,13 @@ Axes must be input as numbers, with X=0, Y=1, Z=2, A=3, B=4 and C=5. As you migh
 </pre>
 
 ### $1SA - Step Angle for the motor
+
+Step angle and travel per revolution must be finite and greater than zero; microsteps must be a positive integer. Zero or negative step angle/travel, and zero microsteps, are refused with status 108. Changing any of these settings also validates the complete combination:
+
+`steps per unit = 360 × microsteps / (step angle × travel per revolution)`
+
+Both steps per unit and its reciprocal must be finite and positive. On the 50 kHz pulse timer, steps per unit must not exceed 270 billion, the limit at the smallest usable feed. A combination outside these limits is refused with status 110 before changing the setting. This is a geometry check, not permission to run at an arbitrary feed: motion is also limited by the [motor pulse rate](Gcode-Support#motor-pulse-rate-limit).
+
 This is a decimal number which is often 1.8 degrees per step, but should reflect the motor in use. You might also find 0.9, 3.6, 7.5 or other values. You can usually read this off the motor label. If a motor is indicated in steps per revolution just divide 360 by that number. A 200 step-per-rev motor is 1.8 degrees, a 400 step-per-rev motor has 0.9 degrees per step.
 
 <pre>
@@ -247,7 +254,7 @@ TinyG microsteps are set in firmware, not as hardware jumpers as on some other s
 $3mi=8        Set 1/8 microsteps for motor 3
 </pre>
 
-TinyG can also drive external stepper drivers using the breakout headers. Some drivers use other values than the above, so any value is accepted. Values other than those above are warned as non-standard.
+TinyG can also drive external stepper drivers using the breakout headers. Other positive integer microstep values are accepted when the complete motor geometry passes the checks above, and are reported as non-standard. Match the setting to the external driver.
 
 _Note about Microsteps: It is a misconception that higher microstep values are better - beyond a certain point they are a detriment to performance. In a typical setup the total power delivered to the motor (and hence torque) will go down as you increase the microsteps, especially at higher speeds. Also, using microsteps to set the finest machine resolution is source of error as the shaft angle isn't necessarily going to be at the theoretical point. Don't just assume that 1/8 microstepping is the right setting for your application. Try out different settings to balance smoothness and power._
 
