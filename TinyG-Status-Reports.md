@@ -97,6 +97,11 @@ Filtered status reports `{sv:1}` return only variables that have changed since t
 </pre>
 
 ## Setting Status Report Fields
+
+Select scalar numeric or boolean values, such as `stat`, `posx` and `vel`. A selection cannot contain `sr`, `srs`, `qr`, `rx`, group queries, string values, or commands whose reads act on the machine or produce another report. A recognized but unsuitable field is refused with status 110 (value out of range), and the previous list is unchanged. Queue reports remain separate messages controlled by `$qv`; do not add `qr` to the status list.
+
+At startup, unsafe saved selections are removed before any report is generated. Valid fields are retained in order and the cleaned list is saved. If all entries are unsafe, the list becomes empty. One exception with status 35 and the message `Invalid saved status report entries removed` is sent after startup, even when automatic status reports are disabled. A subsequent boot with the repaired list does not repeat the message.
+
 #### Set Status Report Fields - Firmware Build 440.21 and earlier
 In addition to on-demand and automatic status reports, JSON mode also supports setting the fields to be displayed in status reports. Although this command is only supported in JSON mode, the fields set in JSON apply to both JSON and text mode reports.
 

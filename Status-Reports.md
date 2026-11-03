@@ -118,6 +118,9 @@ The following operations can be performed:
 Returns a single status report. See discussion above for description.
 
 ### SET status report contents
+
+Only scalar numeric or boolean readouts may be selected. Report commands, groups, strings and action commands are not status fields. See [selection rules and saved-list recovery](TinyG-Status-Reports#setting-status-report-fields) for refusals and startup repair.
+
 You can customize the fields returned status reports by using the SET command. This must be done in JSON mode. JSON mode is detected by the leading curlie, so you could just enter either of these commands:
 <pre>
 {"sr":{"line":true,"posx":true, "posy":true,"posz":true, "vel":true, "unit":true, "stat":true}}
