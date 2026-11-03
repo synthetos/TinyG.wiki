@@ -14,6 +14,10 @@ To pause motion send a feedhold character ('!') character during motion. Movemen
 
 If you wish to not perform the remainder of the move after the feedhold send a queue flush character ('%') after the feedhold character. Motion will start with the next Gcode command entered. A cycle start is not necessary after a queue flush.
 
+## Stop requests while output is paused
+
+A feedhold (`!`) or job kill (`^D`) that reaches the board is honored even when outgoing serial data is paused by XOFF or CTS and the transmit buffer is full. Feedhold decelerates motion normally. Job kill also enters the alarm state and turns off spindle and coolant. Replies and the job-kill alarm message wait until output can continue; silence on the paused output does not mean the stop request was ignored. Resume and input-queue cleanup finish through the normal command loop after the blocked output clears.
+
 ## Hardware flow control during a hold
 
 With RTS/CTS enabled (`$ex=2`), TinyG keeps its receive-ready signal asserted during a requested or active feedhold, a program pause, or an alarm. This lets controls reach the board even when queued motion cannot drain the input buffer. Stop sending program data when pausing; the input storage remains finite.
