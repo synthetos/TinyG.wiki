@@ -14,6 +14,12 @@ To pause motion send a feedhold character ('!') character during motion. Movemen
 
 If you wish to not perform the remainder of the move after the feedhold send a queue flush character ('%') after the feedhold character. Motion will start with the next Gcode command entered. A cycle start is not necessary after a queue flush.
 
+## Hardware flow control during a hold
+
+With RTS/CTS enabled (`$ex=2`), TinyG keeps its receive-ready signal asserted during a requested or active feedhold, a program pause, or an alarm. This lets controls reach the board even when queued motion cannot drain the input buffer. Stop sending program data when pausing; the input storage remains finite.
+
+If incoming data exhausts that storage, TinyG refuses resume, discards the damaged input backlog, and raises an alarm with status 13 and the message `input lost`. A `~` cannot resume that damaged job. Resolve the alarm and restart from a known program position instead of assuming all transmitted lines were retained. The usual line-start rules still apply to `~` and `%`.
+
 ## Jogging Using Feedhold and Queue Flush
 To jog using feedhold and queue flush do the following:
 * Start the jog by issuing a move in the jogging direction at the velocity you want for the jog
