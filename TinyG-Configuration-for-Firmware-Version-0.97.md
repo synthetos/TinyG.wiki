@@ -384,7 +384,7 @@ While JA is set globally and applies to all axes, JD is set per axis and can var
 
 ### $aRA - Radius value
 
-The A, B and C radius settings must be finite and greater than zero, even when radius mode is not currently selected. Zero and negative radii are refused with status 108; overflow during unit conversion is refused with status 110. The old value is kept. If a rotary move cannot be converted to a finite angle using the stored radius, the move is refused with status 110 rather than being queued.
+The A, B and C radius settings must be finite, greater than zero and no greater than 1,000,000 mm after conversion, even when radius mode is not currently selected. Zero and negative radii are refused with status 108. A radius above the maximum, conversion overflow, or a radius whose degrees-per-unit conversion is not positive and finite is refused with status 110. The old value is kept. If a rotary move cannot be converted to a finite angle using the stored radius, the move is refused with status 110 rather than being queued.
 
 The radius value is used by rotational axes only (A, B and C) to convert linear units to degrees when in radius mode.
 
