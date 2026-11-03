@@ -96,6 +96,10 @@ _Build 449: the word letters accepted in a block are G, M, T, F, P, S, X, Y, Z, 
 
 # Gcode Reference
 
+## Move-time limits
+
+A calculated move time must be positive, finite and no greater than 178,000 minutes. This check applies after feed, axis and motor rate limits are combined, including in G94. A move outside this range is refused with status 110 (value out of range) before it is queued. A valid axis-rate setting does not guarantee that every distance at that rate fits the move-time limit.
+
 Some of the more complicated commands are described here. Much of this is shamelessly cribbed from the [LinuxCNC Gcode pages](http://www.linuxcnc.org/docs/2.4/html/gcode_main.html)<br>
 
 ## Motor pulse-rate limit
@@ -108,7 +112,7 @@ Moves are slowed when the requested speed would exceed the pulse capacity of a m
 
 ## G93 inverse-time duration
 
-In G93 mode, F specifies the inverse of the requested move duration in minutes: `duration = 1/F`. Supply a positive F on each feed move. The requested duration must not exceed approximately 178,957 minutes (124 days); a longer finite duration is refused with status 110 (value out of range), before it is scheduled. Missing or nonpositive inverse-time feed, or a reciprocal that cannot be represented, returns status 142 (feed rate not specified). Return to G94 for ordinary units-per-minute feeds.
+In G93 mode, F specifies the inverse of the requested move duration in minutes: `duration = 1/F`. Supply a positive F on each feed move. The final calculated move time, including axis and motor rate limits, must not exceed 178,000 minutes; a longer finite duration is refused with status 110 (value out of range) before it is queued. Missing or nonpositive inverse-time feed, or a reciprocal that cannot be represented, returns status 142 (feed rate not specified). Return to G94 for ordinary units-per-minute feeds.
 
 ## Very small arcs
 

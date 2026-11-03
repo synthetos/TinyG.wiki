@@ -293,7 +293,7 @@ _Build 449: X, Y and Z accept 0-2 and A, B, C accept 0-3; larger values fail wit
 
 ### $xVM - Velocity Maximum
 
-The velocity limit must be finite and greater than zero. Zero and negative values are refused with status 108 (value below minimum); a linear-axis value that overflows when converted from inches is refused with status 110 (value out of range). A refused write leaves the previous setting unchanged. To disable an axis, use its axis-mode setting, such as `$xam=0`, rather than a zero velocity limit.
+The velocity limit must be finite and at least 0.00001 mm/min for linear axes or 0.00001 degrees/min for rotary axes. The minimum is checked after converting linear values from inches. Smaller values, including zero and negative values, are refused with status 108 (value below minimum); conversion overflow is refused with status 110 (value out of range). A refused write leaves the previous setting unchanged. To disable an axis, use its axis-mode setting, such as `$xam=0`, rather than a zero velocity limit.
 
 (aka traverse rate or seek rate). Sets the maximum velocity the axis will move during a G0 move (traverse). This is set in length units per minute for linear axes, degrees per minute for rotary axes.
 
@@ -307,7 +307,7 @@ $avm=36000       sets A to 100 revolutions per minute (360 * 100)
 
 ### $xFR - Feed Rate maximum
 
-The feed-rate limit must be finite and greater than zero, with the same refusal statuses as the velocity limit: 108 for a nonpositive value and 110 for overflow during linear-unit conversion. A refused write leaves the previous setting unchanged.
+The feed-rate limit has the same minimum and refusal rules as the velocity limit: at least 0.00001 mm/min for linear axes or 0.00001 degrees/min for rotary axes, checked after conversion. A smaller value is refused with status 108; conversion overflow is refused with status 110. A refused write leaves the previous setting unchanged. Even with valid settings, a move whose calculated duration is non-finite or exceeds 178,000 minutes is refused with status 110 before a planner buffer is taken.
 
 Sets the maximum velocity the axis will move during a feed in a G1, G2, or G3 move. This works similarly to maximum velocity, but instead of actually setting the speed, it only serves to establish a "do not exceed" for Gcode F words. Put another way, the maximum feed rate setting is NOT used to set the Gcode's F value; it is only a maximum that may be used to limit the F value provided in a gcode file.
 
