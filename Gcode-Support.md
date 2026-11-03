@@ -96,6 +96,8 @@ _Build 449: the word letters accepted in a block are G, M, T, F, P, S, X, Y, Z, 
 
 # Gcode Reference
 
+Some of the more complicated commands are described here. Much of this is shamelessly cribbed from the [LinuxCNC Gcode pages](http://www.linuxcnc.org/docs/2.4/html/gcode_main.html)<br>
+
 ## Motor pulse-rate limit
 
 Moves are slowed when the requested speed would exceed the pulse capacity of a mapped motor. With the 50 kHz pulse timer, the planner limits each motor to 45,000 steps per second, leaving margin for timing and step corrections. The most restrictive motor sets the move time, including when several motors share an axis. This applies to feeds, rapids and inverse-time moves. The programmed F, axis settings and endpoint are not changed; the move can take longer than programmed. Increasing microsteps or reducing travel per revolution can therefore reduce the achievable feed.
@@ -111,12 +113,13 @@ In G93 mode, F specifies the inverse of the requested move duration in minutes: 
 ## Very small arcs
 
 An accepted G2 or G3 arc whose generated chords are all too short to produce a planner move completes without motion. It does not leave the machine waiting in a running cycle. A sub-resolution full circle is therefore not evidence of a physical revolution; choose geometry large enough for the configured machine resolution.
-Some of the more complicated commands are described here. Much of this is shamelessly cribbed from the [LinuxCNC Gcode pages](http://www.linuxcnc.org/docs/2.4/html/gcode_main.html)<br>
 
 ## G10 Set Parameters (Offsets)
-_Build 449 supports G10 L2 and G10 L20. P must be an integer 0-6; P0 selects the coordinate system currently in use, P1-P6 select G54-G59 (other P values: status 161). A missing L word returns status 172 and any L other than 2 or 20 returns 173. G10 L20 sets the offset so that the current position reads as the given axis value. Offsets set by G10 are saved to EEPROM once the machining cycle ends._
+G10 supports L2 and L20. P must be an integer 0–6; P0 selects the coordinate system currently in use, and P1–P6 select G54–G59. Other P values return status 161. A missing L word returns status 172, and an L other than 2 or 20 returns status 173. G10 L20 sets the offset so that the current position reads as the given axis value.
 
-Currently the only G10 command supported is G10 L2, which is used to set coordinate offsets. Use Pn to select coordinate system 1-6 (G54 - G59, respectively), and one or more axis value to set the offset for that axis. The format is:
+When motion is idle, changed offsets are saved to EEPROM before the G10 reply is sent. A host waiting for each reply may send the next G10 as soon as that reply arrives; no extra delay is required. During motion, persistence is deferred until motion ends and serial traffic is quiet, so the reply is not a guarantee that the offsets have already been saved. This does not make pipelined settings writes safe.
+
+G10 L2 sets coordinate offsets directly. Use Pn to select a coordinate system and axis words to set its offsets. For example:
 <pre>
 G10 L2 P1 X0 Y0 Z0 A0 B0 C0  - set G54 offsets to zero, making G54 act as persistent absolute coordinates
 </pre>
