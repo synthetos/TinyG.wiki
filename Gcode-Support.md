@@ -96,6 +96,10 @@ _Build 449: the word letters accepted in a block are G, M, T, F, P, S, X, Y, Z, 
 
 # Gcode Reference
 
+## G4 dwell duration
+
+`G4 P<seconds>` accepts a dwell from 0 through 4294 seconds. A negative P is refused with status 163 (P word is negative). A value above 4294 seconds is refused with status 110 and the message `dwell maximum 4294 seconds`; the dwell is not queued. P must be finite. Split a longer wait into separate supported dwell commands if it is needed.
+
 ## G93 inverse-time duration
 
 In G93 mode, F specifies the inverse of the requested move duration in minutes: `duration = 1/F`. Supply a positive F on each feed move. The requested duration must not exceed approximately 178,957 minutes (124 days); a longer finite duration is refused with status 110 (value out of range), before it is scheduled. Missing or nonpositive inverse-time feed, or a reciprocal that cannot be represented, returns status 142 (feed rate not specified). Return to G94 for ordinary units-per-minute feeds.
