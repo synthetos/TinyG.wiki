@@ -333,7 +333,7 @@ _Build 449: travel limits are also the soft limits. Soft limits are tested only 
 
 ### $xJM - Jerk Maximum
 
-The jerk setting must be finite and greater than zero. Zero and negative values are refused with status 108 (value below minimum), leaving the previous setting unchanged.
+The jerk setting must be finite. After interpreting the million-unit notation and converting linear units, the minimum jerk is 1,000,000 mm/min³ for X, Y and Z, or 1,000,000 degrees/min³ for A, B and C. A smaller value, zero or a negative value is refused with status 108 (value below minimum), leaving the previous setting unchanged. In G21, `$xjm=1` selects the minimum using million-unit notation.
 
 Sets the maximum jerk value for that axis. Jerk is settable independently for each axis to support machines with different dynamics per axis - such as Shapeoko with belts for X and Y, screws for Z, Probotix with 5 pitch X and Y screws and 12 pitch Z screws, and any machine with both linear and rotary axes.
 
@@ -356,7 +356,7 @@ _Note: Jerk values that are less than 1,000,000 are assumed to be multiplied by 
 
 ### $xJH - Jerk Homing
 
-Homing jerk must also be finite and greater than zero. Zero and negative values are refused with status 108, leaving the previous setting unchanged.
+Homing jerk uses the same finite-value and minimum-jerk rules as `$xJM`: at least 1,000,000 canonical units/min³ after conversion. A value below the minimum is refused with status 108, leaving the previous setting unchanged.
 
 Sets the jerk value used for homing to stop movement when switches are hit or released. You generally want this value to be larger than the $xJM value, as this determines how fast the axis will stop once it hits the switch. You generally want this as fast as you can get it without losing steps on the accelerations.
 
