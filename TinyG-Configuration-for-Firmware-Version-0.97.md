@@ -472,7 +472,7 @@ $ja=200000  - 200,000 mm/min^2 - a reasonable value for a higher performance mac
 ### $CT - Chordal Tolerance
 Arcs are generated as sets of very short straight lines that approximate a curve. Each line is a "chord" that spans the endpoints of that segment of the arc. Chordal tolerance sets the maximum allowable deviation between the true arc and straight line that approximates it - which will be the value of the deviation in the middle of the line / arc.
 
-Setting chordal tolerance high will make curves "rougher", but they can execute faster. Setting them smaller will make for smoother arcs that may take longer to execute. The lower-limit of $ct is set by the minimum arc segment length, which really should not be changed (See hidden parameters).
+Setting chordal tolerance high will make curves "rougher", but they can execute faster. Setting it smaller makes smoother arcs that may take longer to execute. `$ct` must remain finite and strictly greater than zero after conversion to millimeters. Zero, negative zero, negative values and conversion overflow are refused with status 110 (value out of range), leaving the previous setting unchanged. An arc using an invalid stored tolerance is also refused with status 110 before arc calculation.
 <pre>
 $ct=0.01   - Normally a good value (in mm)
 </pre>
