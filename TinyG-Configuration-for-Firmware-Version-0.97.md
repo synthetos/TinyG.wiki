@@ -43,7 +43,7 @@ Setting | Description | Notes
 [$1ma](#1ma---map-motor-to-axis) | Motor mapping to axis | Configures the axis to which this motor is connected (for Cartesian machines) Typically: $1ma=0, $2ma=1, $3ma=2, $4ma=3 to map motors 1-4 to X,Y,Z,A, respectively. Build 449: 0-5 (X-C); larger values fail with status 110
 [$1sa](#1sa---step-angle-for-the-motor) | Step angle | Motor parameter indicating the angle traveled per whole step. Typical setting is $1sa=1.8 for 1.8 degrees per step (200 steps per revolution)
 [$1tr](#1tr---travel-per-revolution) | Travel per revolution | How far the mapped axis moves per motor revolution. E.g 2.54mm for a 10 TPI screw axis
-[$1mi](#1mi---microsteps) | Microsteps | Microsteps per whole step. TinyG uses 1,2,4 and 8. Other values are accepted but warned. Build 449: reported as an integer; cannot be changed while the steppers are busy (status 106)
+[$1mi](#1mi---microsteps) | Microsteps | Microsteps per whole step. Only 1, 2, 4 and 8 are supported. Other nonzero values are refused with status 110; zero is refused with status 108. Cannot be changed while the steppers are busy (status 106)
 [$1po](#1po---polarity) | Polarity | Set polarity for proper movement of the axis. 0=clockwise rotation, 1=counterclockwise - although these are dependent on your motor wiring, and axis movement is dependent on the mechanical system.
 [$1pm](Power-Management) | Power management mode | 0=motor disabled, 1=motor always on, 2=motor on when in cycle, 3=motor on only when moving
 [$1pl](#1pm---power-management-mode) | Power level (ARM only) | 0.000=no power to steppers, 1.00=max power to steppers
@@ -262,7 +262,7 @@ TinyG microsteps are set in firmware, not as hardware jumpers as on some other s
 $3mi=8        Set 1/8 microsteps for motor 3
 </pre>
 
-TinyG can also drive external stepper drivers using the breakout headers. Other positive integer microstep values are accepted when the complete motor geometry passes the checks above, and are reported as non-standard. Match the setting to the external driver.
+Only 1, 2, 4 and 8 are accepted. Zero is refused with status 108 (value below minimum); any other integer is refused with status 110 (value out of range). A refusal leaves the previous microstep setting, motor scaling and driver pins unchanged. This restriction also applies when using external drivers through the breakout headers; match the external driver to a supported setting. Changes while the steppers are busy are refused with status 106.
 
 _Note about Microsteps: It is a misconception that higher microstep values are better - beyond a certain point they are a detriment to performance. In a typical setup the total power delivered to the motor (and hence torque) will go down as you increase the microsteps, especially at higher speeds. Also, using microsteps to set the finest machine resolution is source of error as the shaft angle isn't necessarily going to be at the theoretical point. Don't just assume that 1/8 microstepping is the right setting for your application. Try out different settings to balance smoothness and power._
 

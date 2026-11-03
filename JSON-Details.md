@@ -129,7 +129,7 @@ Status messages are end-user text associated with each status code, similar to t
 **HOWEVER**<br>
 There are 2 cases where messages are returned in responses
 
-* System generated advisory messages may be returned as "msg" tags for some advisory cases. For example, TinyG will accept a microstep value that the chips don't support so that people who wire up TinyG to run external steppers can still set non-standard microstep values.
+* System-generated advisory messages may be returned as "msg" tags. Unsupported microstep values are refused, not accepted with a warning; see [microstep settings](TinyG-Configuration-for-Firmware-Version-0.97#1mi---microsteps).
 
 * Gcode provided messages. A Gcode block can have a comment that starts with the string "msg". For example, (msgChange tool and hit cycle start) will return "Change tool and hit cycle start" as data for a "msg" tag. Presumably the UI would want to display this message.
 
