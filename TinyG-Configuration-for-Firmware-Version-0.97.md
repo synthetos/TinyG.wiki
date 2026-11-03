@@ -368,6 +368,9 @@ While JA is set globally and applies to all axes, JD is set per axis and can var
 </pre>
 
 ### $aRA - Radius value
+
+The A, B and C radius settings must be finite and greater than zero, even when radius mode is not currently selected. Zero and negative radii are refused with status 108; overflow during unit conversion is refused with status 110. The old value is kept. If a rotary move cannot be converted to a finite angle using the stored radius, the move is refused with status 110 rather than being queued.
+
 The radius value is used by rotational axes only (A, B and C) to convert linear units to degrees when in radius mode.
 
 For example; if the A radius is set to 10 mm it means that a value of 62.8318531 mm will make the A axis travel one full revolution - as 62.383... is the circumference of the circle of radius R ( 2*PI*R, or 10 * 2 * 3.14159...) (Assuming $nTR = 360 -- see note below). Receiving the gcode block `G0 A62.83` will turn the A axis one full revolution (360 degrees) from a starting position of 0. All internal computations and settings are still in degrees - it's just that gcode units received for the axis are converted to degrees using the specified radius.
