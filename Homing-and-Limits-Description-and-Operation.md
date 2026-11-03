@@ -151,7 +151,7 @@ For example. G28.2 X0 Y0 will home the X and Y axes only, in that order. The val
  * Once the switches are cleared a search move is executed. The search will travel at the Search Velocity ($xSV) for total travel distance ($xTN + $xTM) towards the homing switch. The search runs until the homing switch is hit or the maximum travel is performed.
     * If maximum travel is reached without hitting the homing switch the homing operation is canceled (check your $xTN and $xTM settings)
  * Once the switch is hit a Latch Backoff move is performed. This backs off the switch until the switch opens again. This is the repeatable zero location.
-   * If the switch does not open the latch backoff distance may be reached. This should not happen - check your latch backoff setting if the switch does not open.
+   * The switch must be released at the end of latch backoff. If it is still active, or its input has become disabled, homing fails with status 240 (homing cycle failed). The failed axis is not zeroed or marked homed. Check the switch, wiring, polarity and latch-backoff distance before trying again.
  * Once the latch backoff is complete the axis moves further off the switch by the Zero Backoff amount and sets zero for that axis. The axis is marked as HOMED in the homing state variable ($homx, where 'x' is any axis).
 * Once all axes are processed the affected axes will be at the absolute home location (machine zero).
   * At this point the global homing state ($home) will indicate that the machine has been homed. Homing state can be read for global, and for each axis ($homx, $homy...), or all together using the homing group: $hom. This returns 0 or 1 for each axis to indicate homing state for each axis and the global homing state.
