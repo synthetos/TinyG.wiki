@@ -285,6 +285,9 @@ $zam=2      Inhibit the Z axis; $zam1 will restore standard operation
 _Build 449: X, Y and Z accept 0-2 and A, B, C accept 0-3; larger values fail with status 109._
 
 ### $xVM - Velocity Maximum
+
+The velocity limit must be finite and greater than zero. Zero and negative values are refused with status 108 (value below minimum); a linear-axis value that overflows when converted from inches is refused with status 110 (value out of range). A refused write leaves the previous setting unchanged. To disable an axis, use its axis-mode setting, such as `$xam=0`, rather than a zero velocity limit.
+
 (aka traverse rate or seek rate). Sets the maximum velocity the axis will move during a G0 move (traverse). This is set in length units per minute for linear axes, degrees per minute for rotary axes.
 
 Note that the max velocity is *per-axis*. Diagonal / multi-axis traverses will actually occur at the fastest speed the combined set of axes and the geometry will allow, and may be faster than the individual axis max velocities. For example, max velocity for X and Y are set to 1000 mm/min. For a 45 degree traverse in X and Y the toolhead would travel at 1414.21 mm/min.
@@ -296,6 +299,9 @@ $avm=36000       sets A to 100 revolutions per minute (360 * 100)
 </pre>
 
 ### $xFR - Feed Rate maximum
+
+The feed-rate limit must be finite and greater than zero, with the same refusal statuses as the velocity limit: 108 for a nonpositive value and 110 for overflow during linear-unit conversion. A refused write leaves the previous setting unchanged.
+
 Sets the maximum velocity the axis will move during a feed in a G1, G2, or G3 move. This works similarly to maximum velocity, but instead of actually setting the speed, it only serves to establish a "do not exceed" for Gcode F words. Put another way, the maximum feed rate setting is NOT used to set the Gcode's F value; it is only a maximum that may be used to limit the F value provided in a gcode file.
 
 Axis feed rates should be equal to or less than the maximum velocity. See [TinyG Tuning](https://github.com/synthetos/TinyG/wiki/TinyG-Tuning) for more details.
@@ -319,6 +325,9 @@ $xtm = 0
 _Build 449: travel limits are also the soft limits. Soft limits are tested only when `$sl=1`, only for axes that have been homed, and not for an axis whose minimum and maximum are equal. A minimum or maximum of -1000000 or less disables that one end. A move that would exceed a soft limit is not made and puts the machine in ALARM (status 220); see [Alarms](TinyG-Alarms)._
 
 ### $xJM - Jerk Maximum
+
+The jerk setting must be finite and greater than zero. Zero and negative values are refused with status 108 (value below minimum), leaving the previous setting unchanged.
+
 Sets the maximum jerk value for that axis. Jerk is settable independently for each axis to support machines with different dynamics per axis - such as Shapeoko with belts for X and Y, screws for Z, Probotix with 5 pitch X and Y screws and 12 pitch Z screws, and any machine with both linear and rotary axes.
 
 Jerk is in units per minutes^3, so the numbers are quite large (but see note below). Some common values are shown in *millimeters* in the examples below
@@ -339,6 +348,9 @@ The jerk term in mm is measured in mm/min^3. In inches mode it's units are inche
 _Note: Jerk values that are less than 1,000,000 are assumed to be multiplied by 1 million. This keeps from having to keep track of all those zeros. For example, to enter 5 billion the value '5000' can be entered._
 
 ### $xJH - Jerk Homing
+
+Homing jerk must also be finite and greater than zero. Zero and negative values are refused with status 108, leaving the previous setting unchanged.
+
 Sets the jerk value used for homing to stop movement when switches are hit or released. You generally want this value to be larger than the $xJM value, as this determines how fast the axis will stop once it hits the switch. You generally want this as fast as you can get it without losing steps on the accelerations.
 
 ### $xJD - Junction Deviation
