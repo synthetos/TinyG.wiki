@@ -17,6 +17,8 @@ Settings expressed in linear units are converted to millimeters when G20 is acti
 
 Coordinate-offset settings `g54x` through `g59c` must lie between −1e18 and +1e18 in canonical units after conversion. An invalid write is refused with status 110 and leaves the stored offset unchanged. See [coordinate range](Gcode-Support#coordinate-range) for target checks during motion.
 
+Integer settings must fit their storage range as well as any narrower range documented for the setting. Eight-bit values are limited to 0–255 and sixteen-bit values to 0–65,535. Larger values are refused with status 110 before storage; they do not wrap into a smaller value. Boolean and mode settings usually have much smaller allowed ranges.
+
 # Summary / Cheat Sheet
 Connect to the TinyG USB at 115,200 baud.
 To see a value enter `$cmd`. To set a value enter `$cmd=value`.
@@ -488,7 +490,7 @@ $ct=0.01   - Normally a good value (in mm)
 _Build 449: the number of arc segments is set by `$ct` and by a minimum segment time; there is no minimum arc segment length setting (`$ma` is ignored). `$ct` is converted from inches in G20._
 
 ### $SL - Soft Limit Enable
-_Build 449._ 0 = soft limits off (default), 1 = soft limits on. See $xTN, $xTM. Other values are accepted but do not enable soft limits.
+0 = soft limits off (default), 1 = soft limits on. These are the only accepted values. Any other integer is refused with status 110 (value out of range), leaving the previous setting unchanged. For example, sending 256 cannot disable enabled soft limits by wrapping to zero. See $xTN and $xTM.
 
 ### $ST - Switch Type
 Sets the type of switch used for homing and/or limits. All switches must be of the same type (mixes are not supported).
