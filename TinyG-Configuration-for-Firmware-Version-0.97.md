@@ -11,6 +11,10 @@ This page describes how configuration works in text mode from the [Command Line]
 
 **Note: If you are scripting or otherwise automating settings see [Scripting Settings](scripting-settings)**
 
+### Unit conversion and numeric range
+
+Settings expressed in linear units are converted to millimeters when G20 is active. The converted value must be finite; a value that overflows during conversion is refused with status 110 (value out of range), and the previous setting is kept. A finite number in the request can still be too large after conversion. Individual settings may impose tighter bounds. Rotary settings expressed in degrees are not converted; radius settings are lengths and do follow G20/G21.
+
 # Summary / Cheat Sheet
 Connect to the TinyG USB at 115,200 baud.
 To see a value enter `$cmd`. To set a value enter `$cmd=value`.
@@ -353,6 +357,8 @@ The jerk term in mm is measured in mm/min^3. In inches mode it's units are inche
 </pre>
 
 _Note: Jerk values that are less than 1,000,000 are assumed to be multiplied by 1 million. This keeps from having to keep track of all those zeros. For example, to enter 5 billion the value '5000' can be entered._
+
+For both `$xJM` and `$xJH`, the fully expanded jerk must also remain finite after any inch-to-millimeter conversion and the million-unit scaling. Overflow in that expanded value is refused with status 110 before the setting is stored. The previous jerk is kept.
 
 ### $xJH - Jerk Homing
 
