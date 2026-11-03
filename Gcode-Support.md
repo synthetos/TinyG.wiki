@@ -95,6 +95,10 @@ _Build 449: the word letters accepted in a block are G, M, T, F, P, S, X, Y, Z, 
 
 
 # Gcode Reference
+
+## Very small arcs
+
+An accepted G2 or G3 arc whose generated chords are all too short to produce a planner move completes without motion. It does not leave the machine waiting in a running cycle. A sub-resolution full circle is therefore not evidence of a physical revolution; choose geometry large enough for the configured machine resolution.
 Some of the more complicated commands are described here. Much of this is shamelessly cribbed from the [LinuxCNC Gcode pages](http://www.linuxcnc.org/docs/2.4/html/gcode_main.html)<br>
 
 ## G10 Set Parameters (Offsets)
