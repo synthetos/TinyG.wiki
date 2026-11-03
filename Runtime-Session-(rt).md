@@ -1,4 +1,4 @@
-The runtime session family `rt` holds state that belongs to the current host session only: an idle heartbeat, a quiescence token and a report of why the move running now is slower than its F. Everything in it lives in RAM, is off or empty after every reset (including `^X`), and is never written to EEPROM. It is JSON only: there is no `$rt...` text form. Firmware without it answers `{rt:null}` with status 100 (unrecognized name), which is how a host checks for it.
+The runtime session family `rt` holds state that belongs to the current host session only: an idle heartbeat, a quiescence token, a report of why the move running now is slower than its F, and pushed feed-limit summaries. Everything in it lives in RAM, is off or empty after every reset (including `^X`), and is never written to EEPROM. It is JSON only: there is no `$rt...` text form. Firmware without it answers `{rt:null}` with status 100 (unrecognized name), which is how a host checks for it.
 
 ## Commands
 
@@ -9,6 +9,8 @@ Command | Effect
 `{rt:{qt:"<32 hex digits>"}}` | Install a quiescence token (below).
 `{rt:{qt:null}}` | Read the token alone.
 `{rt:{flk:null,flm:null,flp:null,flf:null}}` | Read the feed-limit report alone (any subset of the four).
+`{rt:{fi:N}}` | Push [feed-limit lines](#feed-limit-push) with a summary every N seconds while a job runs, N = 1 to 60 (larger is clamped; the reply shows the value applied). `{rt:{fi:0}}` stops.
+`{rt:{fs:null}}` | Push a summary now; the reply value is the `q` it will carry, null if accounting was never turned on.
 
 Rules, all checked before anything changes:
 
@@ -74,3 +76,38 @@ Bit | Name | Meaning
 * A tag means the constraint took part in planning the move, not that it limits every instant of it. An absent tag is not proof that the constraint was absent: in particular a move queued just as the move before it finished may get no corner tag.
 * `flp` compares the planned cruise with F; it is not the instantaneous speed. Use `vel` in a [status report](Status-Reports) for the speed now.
 * Writing a leaf is refused.
+
+## Feed-limit push
+
+With `fi` set the board pushes two kinds of line on its own. Like the heartbeat they are not responses: they carry no `r` and no footer and never count as an acknowledgement.
+
+**Summary** every `fi` seconds while a cycle runs, and once more after the cycle has finished and every move has played out:
+
+    {"fs":{"v":1,"e":1,"q":3,"c":[1200,830,0,410,25,960],"ct":5230,"cd":80.000}}
+
+Field | Meaning
+------|--------
+`v` | Format version (1).
+`e` | Window: counts up each time accounting is turned on; 0 after a reset.
+`q` | Summary number in this window, from 1. A gap means a summary could not be sent; nothing is lost, because the totals are cumulative.
+`c` | Milliseconds below F per cause, in the order axis cap, corner, exact stop, short, single segment, other. "Other" is time below F with no tag: normal start and stop ramps, the end of the queued path, slowing for a later corner. A moment can count under several causes, so the six can add up to more than `ct`.
+`ct` | Cutting time in milliseconds: the scheduled time of every finished G94 feed segment of the linear axes (X, Y, Z).
+`cd` | Cutting distance in mm (always mm, also under G20), commanded along the path. An estimate, not measured travel.
+`x` | Present (`1`) only when the totals of this window are known to be short; see below.
+
+All values are totals since `fi` was turned on (the window). A host gets per-interval figures by subtracting two summaries. Only finished segments count: rapids (G0), G93 inverse time moves and moves with a rotary axis are not cutting; the deceleration into a feedhold is not counted; a segment cut short by a reset, shutdown or kill is not counted.
+
+**Cause change** when the executing move's kind or tags change, at most 4 a second, carrying the latest state:
+
+    {"fl":{"k":1,"m":2,"p":61,"n":20}}
+    {"fl":{"k":0,"m":0,"p":null,"n":null}}
+
+`k`, `m` and `p` are as `flk`, `flm` and `flp` [above](#feed-limit-report); `m` includes the short and single-segment tags. `n` is the line number of the move executing (null when no move runs).
+
+Rules:
+
+* `{rt:{fi:N}}` turning accounting on opens a new window with zeroed totals and is accepted only when the machine is idle with nothing queued or waiting (status 106 otherwise). Changing N while on keeps the totals. `fi:0` stops counting and keeps the totals for `{rt:{fs:null}}`; a summary that had not gone out yet is dropped.
+* Setting `fi` does not clear the quiescence token.
+* `x:1`: if the board's main loop is held up long enough for its internal counters to wrap (about 24 hours of cutting without a chance to fold them, e.g. output stalled by flow control during a very long move), every later summary of that window carries `"x":1` and its totals are short. Treat them as invalid until a new window.
+* The millisecond totals wrap after 2^32 ms (49.7 days of cutting); `cd` after 2^32 mm.
+* The counting costs nothing measurable while off. While on, it uses some processor time in the step generation, about 2% of throughput on very dense G-code that keeps the planner fully busy, and nothing noticeable otherwise.
