@@ -371,6 +371,9 @@ Homing jerk uses the same finite-value and minimum-jerk rules as `$xJM`: at leas
 Sets the jerk value used for homing to stop movement when switches are hit or released. You generally want this value to be larger than the $xJM value, as this determines how fast the axis will stop once it hits the switch. You generally want this as fast as you can get it without losing steps on the accelerations.
 
 ### $xJD - Junction Deviation
+
+Junction deviation must be finite and between 0.00001 and 1,000,000, inclusive, in canonical units: millimeters for X, Y and Z, degrees for A, B and C. Linear values are checked after conversion from inches; rotary values remain in degrees. Values below the minimum are refused with status 108. Non-finite values or values above the maximum are refused with status 110. A refused write leaves the previous setting unchanged.
+
 This one is somewhat complicated. Junction deviation - in combination with Junction Acceleration ($JA) from the system group - sets the velocity reduction used during cornering through the junction of two lines. The reduction is based on controlling the centripetal acceleration through the junction to the value set in JA with the junction deviation being the "tightness" of the controlling cornering circle. An explanation of what's happening here can be found on [Sonny Jeon's blog: Improving grbl cornering algorithm] (http://onehossshay.wordpress.com/2011/09/24/improving_grbl_cornering_algorithm/ onehossshay.wordpress.com/2011/09/24/improving_grbl_cornering_algorithm/).
 
 It's important to realize that the tool head does not actually follow the controlling circle - the circle is just used to set the speed of the tool through the defined path. In other words, the tool does go through the sharp corner, just not as fast. This is a Gcode G61 - Exact Path Mode operation, not a Gcode G64 - Continuous Path Mode (aka corner rounding, or splining) operation.
