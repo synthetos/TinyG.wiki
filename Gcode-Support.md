@@ -96,6 +96,10 @@ _Build 449: the word letters accepted in a block are G, M, T, F, P, S, X, Y, Z, 
 
 # Gcode Reference
 
+## Motor pulse-rate limit
+
+Moves are slowed when the requested speed would exceed the pulse capacity of a mapped motor. With the 50 kHz pulse timer, the planner limits each motor to 45,000 steps per second, leaving margin for timing and step corrections. The most restrictive motor sets the move time, including when several motors share an axis. This applies to feeds, rapids and inverse-time moves. The programmed F, axis settings and endpoint are not changed; the move can take longer than programmed. Increasing microsteps or reducing travel per revolution can therefore reduce the achievable feed.
+
 ## G4 dwell duration
 
 `G4 P<seconds>` accepts a dwell from 0 through 4294 seconds. A negative P is refused with status 163 (P word is negative). A value above 4294 seconds is refused with status 110 and the message `dwell maximum 4294 seconds`; the dwell is not queued. P must be finite. Split a longer wait into separate supported dwell commands if it is needed.
