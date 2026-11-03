@@ -96,11 +96,17 @@ _Build 449: the word letters accepted in a block are G, M, T, F, P, S, X, Y, Z, 
 
 # Gcode Reference
 
+Some of the more complicated commands are described here. Much of this is shamelessly cribbed from the [LinuxCNC Gcode pages](http://www.linuxcnc.org/docs/2.4/html/gcode_main.html)<br>
+
 ## Move-time limits
 
 A calculated move time must be positive, finite and no greater than 178,000 minutes. This check applies after feed, axis and motor rate limits are combined, including in G94. A move outside this range is refused with status 110 (value out of range) before it is queued. A valid axis-rate setting does not guarantee that every distance at that rate fits the move-time limit.
 
-Some of the more complicated commands are described here. Much of this is shamelessly cribbed from the [LinuxCNC Gcode pages](http://www.linuxcnc.org/docs/2.4/html/gcode_main.html)<br>
+## Coordinate range
+
+Work-coordinate offsets and calculated machine targets must be finite and lie between −1e18 and +1e18, inclusive, in canonical units: millimeters for X, Y and Z, degrees for A, B and C. Targets are checked after unit conversion and coordinate offsets are applied. These are numeric bounds, not machine travel limits; configured soft limits still apply.
+
+An out-of-range offset write or target is refused with status 110 (value out of range). A refused offset write leaves the previous value unchanged. Motion that produces a non-finite plan is also refused rather than publishing that plan.
 
 ## Motor pulse-rate limit
 
@@ -122,6 +128,8 @@ An accepted G2 or G3 arc whose generated chords are all too short to produce a p
 G10 supports L2 and L20. P must be an integer 0–6; P0 selects the coordinate system currently in use, and P1–P6 select G54–G59. Other P values return status 161. A missing L word returns status 172, and an L other than 2 or 20 returns status 173. G10 L20 sets the offset so that the current position reads as the given axis value.
 
 When motion is idle, changed offsets are saved to EEPROM before the G10 reply is sent. A host waiting for each reply may send the next G10 as soon as that reply arrives; no extra delay is required. During motion, persistence is deferred until motion ends and serial traffic is quiet, so the reply is not a guarantee that the offsets have already been saved. This does not make pipelined settings writes safe.
+
+The resulting G10 L2 or L20 offsets must satisfy the [coordinate range](#coordinate-range). If any requested offset is invalid, status 110 is returned before any of that command's offsets are stored.
 
 G10 L2 sets coordinate offsets directly. Use Pn to select a coordinate system and axis words to set its offsets. For example:
 <pre>

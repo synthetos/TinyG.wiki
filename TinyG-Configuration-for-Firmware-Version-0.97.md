@@ -15,6 +15,8 @@ This page describes how configuration works in text mode from the [Command Line]
 
 Settings expressed in linear units are converted to millimeters when G20 is active. The converted value must be finite; a value that overflows during conversion is refused with status 110 (value out of range), and the previous setting is kept. A finite number in the request can still be too large after conversion. Individual settings may impose tighter bounds. Rotary settings expressed in degrees are not converted; radius settings are lengths and do follow G20/G21.
 
+Coordinate-offset settings `g54x` through `g59c` must lie between −1e18 and +1e18 in canonical units after conversion. An invalid write is refused with status 110 and leaves the stored offset unchanged. See [coordinate range](Gcode-Support#coordinate-range) for target checks during motion.
+
 # Summary / Cheat Sheet
 Connect to the TinyG USB at 115,200 baud.
 To see a value enter `$cmd`. To set a value enter `$cmd=value`.
