@@ -43,6 +43,7 @@ _This section describes edge-0.97 build 449.01._
 * Reading a jog token (`{jogx:n}`) returns nothing. There are no B or C jog tokens.
 * Use `!` to stop a jog early, then `%` to discard the rest of it.
 * Like other settings, jog commands are rejected while the machine is alarmed.
+* An alarm raised during a jog remains an alarm after the jog stops and its settings are restored. Ending the jog does not clear it or turn it into a normal program stop. Resolve the cause and explicitly clear the alarm before starting another move; see [TinyG Alarms](TinyG-Alarms).
 
 Remember to set the system back to absolute mode by issuing a G90.
 
