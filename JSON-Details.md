@@ -110,6 +110,10 @@ The following groups can be read and set using JSON. The JSON strings provided b
 
 _Build 449: `jid*` and `ud**` values are raw 32-bit data. In JSON they are written and read as hex strings, e.g. `{"uda0":"0x1234abcd"}`; a number fails with status 116 and a string that does not start with `0x` fails with status 102. Text mode prints them as decimal. `admo` (arc distance mode) reads 0 = G90.1 absolute IJK, 1 = G91.1 incremental IJK._
 
+Group members are processed in order. A stored setting is persisted only after its setter succeeds. The first child read, write or persistence error is returned as the group's status, and later members are not processed. A rejected write is not persisted. Earlier successful writes remain applied and saved; a group SET does not roll them back. A member with a null value is a read, not a write.
+
+For example, in `{"x":{"vm":1500,"fr":0,"jm":20}}`, the valid velocity write can succeed and be saved before the feed-rate write is refused. The group returns the feed-rate error, and the jerk setting is not changed.
+
 Values within a group can be set by including that member in the set command. Examples:
 <pre>
 Set velocity max and feed rate max only (other values are unchanged)

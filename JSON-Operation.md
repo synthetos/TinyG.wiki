@@ -90,6 +90,8 @@ JSON requests are used to perform the following actions {with examples}
  * Run self tests {"test":1}
  * Reset parameters to defaults {"defa":true}
 
+For a group SET, members are processed in order and processing stops at the first child error. Only successful writes are eligible for persistence; earlier accepted writes are not rolled back. See [group SET semantics](JSON-Details#groups).
+
 JSON responses to commands are in the following general form.
 <pre>
 {"xjm":n} returns:
