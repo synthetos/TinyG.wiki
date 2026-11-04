@@ -62,6 +62,14 @@ A transaction ID 'tid' can be provided on a JSON line. It will be returned with 
             request:  {"tid":31415926,"txt":"n290 g0 x10"}
             response: {"r":{"gc":"N42G0X10","n":290},"tid":31415926,"f":[3,0,24]}
 
+### Matching requests and replies
+
+Use a different top-level `tid` for each JSON request and accept only the response carrying that ID as its acknowledgement. For example, after sending `{"tid":42,"ja":100000}`, wait for a response with top-level `"tid":42` before sending the next line. Check that response's footer status as well as its ID.
+
+Keep reading asynchronous reports and older unmatched replies while waiting, but do not count them as completion of the current request. A backlog from polling or a self-test can contain successful replies to earlier commands. Taking the first available reply can send the next move during an EEPROM write and cause `input lost` and an alarm. See [persisted-setting timing](TinyG-Command-Line#updating-settings).
+
+Raw Gcode has no transaction ID. Drain earlier request/reply traffic before relying on first-reply matching for an unwrapped Gcode line. A JSON `gc` wrapper with a `tid` allows the host to correlate that line explicitly.
+
 ## Requests and Responses using "txt" and "tid"
 The following describes how different types of commands are handled and what to expect in the responses. All types of commands follow the same scheme. For the purposes of these examples we'll assume there is a non-zero tid in the request. The response will then be a JSON object with three top-level objects:
 

@@ -166,9 +166,11 @@ $sys  --- Show all system settings ---
 [gdi] default gcode distance mode 0 [0=G90,1=G91]
 </pre>
 
-Configuration is non-moded; that is, configuration lines and Gcode blocks can be used without changing modes. However, it is not recommended to intermingle configs with Gcode blocks, as the EEPROM writes can interfere with step generation and serial transmission (interrupts). Please note: in some future release config commands that arrive during a gcode cycle may be rejected.
+Configuration commands and Gcode blocks share the command stream. Wait for motion to finish before changing persisted settings. EEPROM writes temporarily prevent reliable serial reception; a following line sent during the write can lose bytes even when it is too short to fill the receive buffer. The board reports `input lost` with status 13 and enters an alarm when it reaches the damaged input.
 
-_CAVEAT: At the current time because of various limitations of the Xmega we recommend waiting for each config command to send a response before sending the next command. This gives allows the system to persist the data to EEPROM, because during that interval the board cannot reliably receive serial input._
+Wait for the **matching reply** to each persisted SET before sending another line, including a status query or a move. In JSON mode, give each request a distinct top-level `tid` and wait for the response with that same `tid`; an older queued reply with status 0 does not acknowledge the new SET. See [Matching requests and replies](Text-Wrappers-and-Transaction-IDs#matching-requests-and-replies).
+
+A conservative sender rule of thumb is to pause **50 ms after the matching persisted-SET reply** before sending the next line. This is the pause used by the host test harness. The pause supplements reply matching; it does not make pipelined settings writes safe.
 
 
 
