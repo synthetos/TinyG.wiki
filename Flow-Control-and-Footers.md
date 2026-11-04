@@ -41,8 +41,12 @@ On edge-next (450.01) the harness's streaming tests run their files to the end w
 3. **Character counting** (`{rxm:0}`, `{ex:0}`): the host keeps the bytes it has sent minus the bytes the footers report removed (`f[2]`) under the 250-byte buffer. Since edge-next 450.01 `f[2]` also counts bytes that get no reply of their own (the second byte of a CRLF ending, blank and whitespace-only lines), so the count stays exact with Windows line endings. After an alarm or a `%` flush, `{rx:null}` returns the free buffer bytes to resync.
 4. **XON/XOFF** (`{ex:1}`): works, but is the weakest. The board sends XOFF with 175 bytes of the buffer free and XON when it has drained to 15% (edge-next 450.01; earlier builds sent XOFF with only 50 bytes free, which a USB-serial host could overrun). While paused, the host cannot send `!` or `%`, because they wait behind the paused data, and the result depends on the operating system honouring XON. Prefer line mode or RTS/CTS.
 
+### Flash self-tests and host polling
+
+A [flash self-test](TinyG-Configuration-for-Firmware-Version-0.97#test---run-self-test) temporarily owns the command input source. Pause host status polling and streaming until it finishes: the serial receive ring has only 248 usable bytes and is not drained by the host reader during the test. Ctrl-X aborts the flash test.
+
 ### If the host overruns the receive buffer
-The receive buffer holds 250 bytes. A host that sends more than that while the board is not reading (no flow control, or a host that keeps sending after XOFF) loses bytes. Since edge-next 450.01 (E162) a line that lost bytes, or that starts right after lost bytes, never runs:
+The receive ring has 250 bytes of storage and 248 usable bytes. A host that exceeds that usable capacity while the board is not reading (no flow control, or a host that keeps sending after XOFF) loses bytes. A line that lost bytes, or that starts right after lost bytes, never runs:
 
 * The first such line raises ALARM with status 13, "Buffer full non-fatal - input lost".
 * Every such line is answered with status 13. Line (packet) mode answers it once and frees its buffer; lines already queued when the alarm was raised are answered with 204 (command rejected by alarm).
