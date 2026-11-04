@@ -42,7 +42,7 @@ g59x | coord 6 offset | X axis G59 coordinate system offset
 g28x | G28 position | X axis G28 saved position
 g30x | G30 position | X axis G30 saved position
 
-It's worth noting that any gettable variable can be put in a status report - the above variables are listed as they represent the Gcode model state. For example `fv` would return the firmware version, but this would not change.
+Other readable scalar numeric or boolean values can also be selected; for example, `fv` reports the firmware version even though it does not change. Readable groups, strings, commands and report generators cannot be selected. See [Setting Status Report Fields](#setting-status-report-fields) for selection and refusal rules.
 
 _Edge-next 450.01: every position in one status report, in one `pos`, `mpo` or `ofs` group read, and in an M114 reply, is taken from the same instant (with its units and offsets). Earlier builds read each axis separately while the machine moved, so a report could combine two moments and show a point off the programmed path (E166)._
 
