@@ -91,7 +91,7 @@ _Build 449, how the PWM output follows the spindle (also used for laser power):_
 * Duty cycle values must be 0.000 to 1.000; a computed value outside that range is not applied and the output keeps its previous duty cycle. Equal low and high speed settings select the high phase, as described above.
 * A duty of exactly 0 drives the PWM output continuously low, with no residual pulse. A duty of exactly 1 drives it continuously high. Returning to a duty strictly between 0 and 1 resumes timer-generated PWM. M5 uses `$p1pof`, so it drives the output low only when that off phase is 0.
 * `$p1frq` is applied at power up and reset only. A successful write saves the frequency; it does not immediately retune the running output. See the frequency limits below.
-* _M3, M4, M5 and S are queued with the moves and the planner stops motion at each of them, so the PWM value cannot change on the fly during continuous motion (for example for laser power ramping)._
+* M3, M4, M5 and S are queued with the moves and the planner stops motion at each of them, so the PWM value cannot change on the fly during continuous motion (for example for laser power ramping). A queued S uses the spindle direction in effect when that command executes. A later M5 or program end already received by the host interface does not turn off that earlier speed command before it executes.
 
 ### PWM frequency limits
 
