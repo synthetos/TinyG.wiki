@@ -32,6 +32,8 @@ TinyG starts up in JSON mode if the $ej setting is set to JSON mode ($ej=1). Tin
 
 Use the complete token for both reads and writes. Text names longer than five characters, or names with an unrecognized suffix, are refused with status 100 (unrecognized name); the suffix is not silently discarded. For example, `$clearanything` does not run `$clear`, and `$xvmzz=1` does not change `$xvm`. Documented aliases remain valid.
 
+The JSON parser also rejects overlong keys before copying them into a token: `{"clearanything":null}` returns status 107 (input exceeds maximum length). A text command sent inside a JSON `txt` wrapper has different error reporting: the outer footer can report success even if the nested text command is unrecognized. Use the direct text-mode error prompt to check text command recognition; do not treat a successful wrapper footer as proof that the nested command ran.
+
 Names are short mnemonic tokens that can be 1 to 5 characters in length. Axis and motor tokens are typically 3 characters including their axis or motor prefix; Non-axis and non-motor (general) tokens are 2 to 5 characters. 
 
 Tokens are case insensitive and can only contain alphanumeric characters. See [TinyG Configuration](https://github.com/synthetos/TinyG/wiki/TinyG-Configuration) for a complete list of the tokens used for settings. Some examples are provided below: 
