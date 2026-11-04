@@ -32,3 +32,7 @@ It's worth noting that the mechanics of the axes may not be identical, and the a
 It's also worth noting that on some machines mechanical resistance is greater in some parts of the travel than others (e.g. more resistance at the ends of travel due to shaft coupler runout or other mechanical factors). Be sure to test the entire travel for each axis before finalizing the settings.
 
 Set feed rates ($xfr) similarly. These often require adjustment for a given job or material as the cutting loads may vary. The traverse rates should not require job-by-job adjustment.
+
+## Dense CAM output and short moves
+
+For files with many tiny segments, feed can be limited by per-line processing or by jerk-limited acceleration and deceleration. See [Short segments and dense CAM output](Short-Segments) for line-rate estimates and how axis jerk (`jm`), junction deviation (`jd`) and arc chordal tolerance (`ct`) affect throughput.
