@@ -88,7 +88,8 @@ $p1pof | Phase off | 0.000 to 1.000 used to set OFF phase for PWM devices that a
 _Build 449, how the PWM output follows the spindle (also used for laser power):_
 * _With M3 the duty cycle is `$p1cpl + (S - $p1csl) / ($p1csh - $p1csl) * ($p1cph - $p1cpl)`, with S first clamped to `$p1csl`..`$p1csh`. M4 uses the `$p1w..` values the same way. M5, and any alarm, shutdown or panic, set the duty cycle to `$p1pof`._
 * _If `$p1csl` equals `$p1csh` (a single speed, e.g. a fixed-power laser), any S gives the high phase `$p1cph` (M4: `$p1wph`). Changed in edge-0.97 build 449 (E149): earlier builds computed 0/0 here and drove the output to almost 0%, below the off phase. A duty that cannot be computed (an invalid setting) leaves the output unchanged._
-* _Duty cycle values must be 0.000 to 1.000; a computed value outside that range is not applied and the output keeps its previous duty cycle. `$p1csh` must differ from `$p1csl`._
+* Duty cycle values must be 0.000 to 1.000; a computed value outside that range is not applied and the output keeps its previous duty cycle. Equal low and high speed settings select the high phase, as described above.
+* A duty of exactly 0 drives the PWM output continuously low, with no residual pulse. A duty of exactly 1 drives it continuously high. Returning to a duty strictly between 0 and 1 resumes timer-generated PWM. M5 uses `$p1pof`, so it drives the output low only when that off phase is 0.
 * `$p1frq` is applied at power up and reset only. A successful write saves the frequency; it does not immediately retune the running output. See the frequency limits below.
 * _M3, M4, M5 and S are queued with the moves and the planner stops motion at each of them, so the PWM value cannot change on the fly during continuous motion (for example for laser power ramping)._
 
