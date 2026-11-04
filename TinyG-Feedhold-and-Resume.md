@@ -14,7 +14,7 @@ To pause motion send a feedhold character ('!') character during motion. Movemen
 
 If you wish to not perform the remainder of the move after the feedhold send a queue flush character ('%') after the feedhold character. Motion will start with the next Gcode command entered. A cycle start is not necessary after a queue flush.
 
-During a `G4` dwell, `!` enters feedhold immediately and the board reports the hold state. The dwell timer continues to run, but queued motion stays stopped until `~` resumes the job. A `%` discards the queued work after the active dwell finishes and clears the hold; it does not shorten the active dwell. A `!` sent while the machine is idle outside a cycle remains a no-op. Pausing the dwell timer itself is a possible future extension.
+During a `G4` dwell, `!` enters feedhold immediately and the board reports the hold state. The dwell timer continues to run, but queued motion stays stopped until `~` resumes the job. A `%` during the hold discards the remaining dwell and queued work immediately, then clears the hold. A job kill (`^D`) also discards the remaining dwell and enters ALARM; it does not wait for the dwell timer to expire. A `!` sent while the machine is idle outside a cycle remains a no-op. Pausing the dwell timer itself is a possible future extension.
 
 ## Stop requests while output is paused
 
