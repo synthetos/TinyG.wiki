@@ -116,6 +116,10 @@ Moves are slowed when the requested speed would exceed the pulse capacity of a m
 
 `G4 P<seconds>` accepts a dwell from 0 through 4294 seconds. A negative P is refused with status 163 (P word is negative). A value above 4294 seconds is refused with status 110 and the message `dwell maximum 4294 seconds`; the dwell is not queued. P must be finite. Split a longer wait into separate supported dwell commands if it is needed.
 
+A dwell can produce a silent interval with no status reports and no acknowledgements for following queued lines until the dwell ends. The dwell's own acknowledgement means it was accepted into the queue; it is not a completion notification. A sender must allow for the programmed P duration, plus any motion ahead of the dwell, rather than treating this silence as a stalled connection.
+
+Keep receive-flow-control limits in force during the wait. Sending more queries or resending unacknowledged lines does not shorten the dwell and can overrun the input queue. Extend the sender's timeout for the scheduled dwell and resume normal reply handling when it completes.
+
 ## G93 inverse-time duration
 
 In G93 mode, F specifies the inverse of the requested move duration in minutes: `duration = 1/F`. Supply a positive F on each feed move. The final calculated move time, including axis and motor rate limits, must not exceed 178,000 minutes; a longer finite duration is refused with status 110 (value out of range) before it is queued. Missing or nonpositive inverse-time feed, or a reciprocal that cannot be represented, returns status 142 (feed rate not specified). Return to G94 for ordinary units-per-minute feeds.
