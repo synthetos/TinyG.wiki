@@ -8,6 +8,8 @@ An acceleration, cruise or deceleration section whose calculated duration is sho
 
 This preserves the commanded distance through very short sections and prevents cumulative endpoint drift from losing their displacement. A dense file can take longer than its programmed feed suggests while still reaching its planned endpoint. Machine step resolution still determines the physical positioning granularity.
 
+The final acceleration, cruise or deceleration section ends at the planner's commanded block target, including when the block has only one minimum-time section. Rounded intermediate section lengths do not become a new endpoint for the next block.
+
 ## Line throughput
 
 Per-line parsing and command handling bound throughput to roughly **25 Gcode lines per second in measured short-segment workloads**. This is a workload-dependent observation, not a guaranteed rate or a universal ceiling for every sender and reporting configuration. Raising the serial baud rate or the programmed F alone does not remove the processing cost of each line.
