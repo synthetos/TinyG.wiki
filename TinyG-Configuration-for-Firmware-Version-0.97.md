@@ -375,7 +375,7 @@ The jerk term in mm is measured in mm/min^3. In inches mode it's units are inche
 5,000,000,000 mm/min^3   is 196,850,400 in/min^3 200,000,000 would suffice
 </pre>
 
-_Note: Jerk values that are less than 1,000,000 are assumed to be multiplied by 1 million. This keeps from having to keep track of all those zeros. For example, to enter 5 billion the value '5000' can be entered._
+Values up to and including 1,000,000 use million-unit notation; values greater than 1,000,000 are entered as full units. For example, `5000` selects 5 billion units/min³, and `1` selects 1 million units/min³ before linear-unit conversion. This convention applies to both motion and homing jerk. An accepted motion-jerk change updates the jerk used by subsequent planning, including when its previous value was very small.
 
 For both `$xJM` and `$xJH`, the fully expanded jerk must also remain finite after any inch-to-millimeter conversion and the million-unit scaling. Overflow in that expanded value is refused with status 110 before the setting is stored. The previous jerk is kept.
 
