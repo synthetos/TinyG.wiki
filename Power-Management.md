@@ -91,3 +91,5 @@ $1pm=2 Motors that are powered-in-cycle begin timeout at the end of the cycle, w
 $1pm=3 Motors that are powered-while-moving begin timeout at the end of their movement
 
 Motor timeouts are suspended during feedholds. This allows changing or adjusting tools without loss of position.
+
+The `$mt` timeout is measured as elapsed time and continues correctly when the system clock rolls over during long uptime. Clock rollover does not by itself disable an active motor or expire its idle timeout early.
