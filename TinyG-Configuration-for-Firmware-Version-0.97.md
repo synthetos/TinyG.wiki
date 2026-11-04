@@ -89,8 +89,22 @@ _Build 449, how the PWM output follows the spindle (also used for laser power):_
 * _With M3 the duty cycle is `$p1cpl + (S - $p1csl) / ($p1csh - $p1csl) * ($p1cph - $p1cpl)`, with S first clamped to `$p1csl`..`$p1csh`. M4 uses the `$p1w..` values the same way. M5, and any alarm, shutdown or panic, set the duty cycle to `$p1pof`._
 * _If `$p1csl` equals `$p1csh` (a single speed, e.g. a fixed-power laser), any S gives the high phase `$p1cph` (M4: `$p1wph`). Changed in edge-0.97 build 449 (E149): earlier builds computed 0/0 here and drove the output to almost 0%, below the off phase. A duty that cannot be computed (an invalid setting) leaves the output unchanged._
 * _Duty cycle values must be 0.000 to 1.000; a computed value outside that range is not applied and the output keeps its previous duty cycle. `$p1csh` must differ from `$p1csl`._
-* _`$p1frq` (about 8 Hz to 125 kHz) is applied at power up and reset only._
+* `$p1frq` is applied at power up and reset only. A successful write saves the frequency; it does not immediately retune the running output. See the frequency limits below.
 * _M3, M4, M5 and S are queued with the moves and the planner stops motion at each of them, so the PWM value cannot change on the fly during continuous motion (for example for laser power ramping)._
+
+### PWM frequency limits
+
+On the board's 32 MHz clock, `$p1frq` must be finite, no greater than 125,000 Hz, and representable by the selected timer divider. Values below 7 Hz return status 108; values above 125,000 Hz return status 109. Non-finite values and frequencies whose selected timer period is outside 1 through 65,535 return status 110. A refusal preserves the saved frequency and current output.
+
+The representable bands are shown below. Lower endpoints are approximate; requests at a rounded boundary can be refused. Ordinary choices such as 8, 50, 100, 1,000 and 10,000 Hz avoid the narrow gaps between bands.
+
+Accepted frequency, Hz | Selected divider
+-----------------------|-----------------
+32,000,000 / (64 × 65,535) through less than 61 (about 7.62951–61) | 64
+32,000,000 / (8 × 65,535) through less than 122 (about 61.03609–122) | 8
+32,000,000 / (4 × 65,535) through less than 244 (about 122.07218–244) | 4
+32,000,000 / (2 × 65,535) through less than 488 (about 244.14435–488) | 2
+32,000,000 / 65,535 through 125,000 (about 488.28870–125,000) | 1
 
 ## System Group
 The system group contains the following global machine and communication settings. The system group can be listed by requesting `$sys`  or {"sys":""} in JSON mode
