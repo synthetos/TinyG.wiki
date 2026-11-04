@@ -2,6 +2,12 @@
 
 A high programmed feed does not guarantee that a file of tiny moves will run quickly. There are two separate limits: how fast the controller can parse lines and how fast the machine can traverse each planned move.
 
+## Minimum execution time
+
+An acceleration, cruise or deceleration section whose calculated duration is shorter than the minimum segment time is executed as one minimum-time segment. The minimum is 2.5 ms. The section keeps its planned displacement and endpoint, with its velocity reduced to fit that duration.
+
+This preserves the commanded distance through very short sections and prevents cumulative endpoint drift from losing their displacement. A dense file can take longer than its programmed feed suggests while still reaching its planned endpoint. Machine step resolution still determines the physical positioning granularity.
+
 ## Line throughput
 
 Per-line parsing and command handling bound throughput to roughly **25 Gcode lines per second in measured short-segment workloads**. This is a workload-dependent observation, not a guaranteed rate or a universal ceiling for every sender and reporting configuration. Raising the serial baud rate or the programmed F alone does not remove the processing cost of each line.
