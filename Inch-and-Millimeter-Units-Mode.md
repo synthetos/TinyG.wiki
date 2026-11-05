@@ -19,7 +19,7 @@ The units mode affects all the following:
   * Position reporting (except mpos)
 * Configuration settings, including:
   * Almost all axis settings
-  * Travel per revolution motor setting {1tr:...}
+  * Travel per revolution motor setting {1tr:...}, for a motor mapped to X, Y or Z. A motor mapped to A, B or C has its travel per revolution in degrees, which is never converted
   * Junction acceleration {ja:...}
   * Chordal tolerance {ct:...}
 
