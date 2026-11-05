@@ -31,6 +31,7 @@ Code | Label | Message
 115 | MAX_DEPTH_EXCEEDED | JSON maximum nesting depth exceeded
 116 | VALUE_TYPE_ERROR | JSON value does not agree with variable type
 117 | SETTING_REFUSED_IN_CYCLE | Setting refused: stop the job first. A setting saved to EEPROM was written while a job was running; nothing changed and the job continues ([details](TinyG-Configuration-for-Firmware-Version-0.97#changing-settings-while-a-job-runs))
+118 | SETTINGS_RESTORED_TO_DEFAULTS | Settings restored to defaults. Sent once at startup, naming the saved settings that would not load and now run on their defaults ([details](TinyG-Configuration-for-Firmware-Version-0.97#settings-that-do-not-load-at-startup))
 131 | GCODE_COMMAND_UNSUPPORTED | Gcode command unsupported (also returned for an unsupported word letter in a block)
 151 | SPINDLE_MUST_BE_OFF | Spindle must be off for this command
 152 | SPINDLE_MUST_BE_TURNING | Spindle must be turning for this command

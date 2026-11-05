@@ -774,6 +774,15 @@ _Build 449: the value must be 1 (true); `$defa` without a value, or any other va
 
 ***WARNING*** This will revert all settings to defaults. Do a screencap of the $$ dump if you want to refer back to the current settings
 
+#### Settings that do not load at startup
+At power up and reset TinyG reads every saved setting from EEPROM. A saved value that its setting refuses (for example one left by an older firmware, or a damaged byte) is not used: that setting runs on its default from the machine profile, so the board always starts with valid values and keeps answering.
+
+Once TinyG is ready it sends one exception report naming the settings it restored, with status 118, for example:
+<pre>
+{"er":{"fb":450.02,"st":118,"msg":"Settings restored to defaults - 1mi,xvm"}}
+</pre>
+Up to eight settings are named, then `(+N more)`. The report is sent whatever the JSON verbosity. The value saved in EEPROM is not changed: check the named settings and send them again to save valid values. If even a default cannot be applied (a firmware fault), that setting keeps its previous value and is reported separately with status 90.
+
 ## Hidden Parameters
 These parameters are not part of any group and generally should not be changed. Serious malfunction can occur if these are not set correctly
 
