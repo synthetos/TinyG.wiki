@@ -10,7 +10,7 @@ G38.2 Z-10 F100
 
 ### Setting up the probe input
 * Set the mode of exactly one X, Y or Z switch input (min or max) to 4 (probe), e.g. `$zsn=4`.
-* `$prbp` sets the probe input polarity independently of `$st`: 0 = normally open (active low, the default), 1 = normally closed. It can only be changed while no cycle is running and the planner is empty; otherwise it fails with status 106.
+* `$prbp` sets the probe input polarity independently of `$st`: 0 = normally open (active low, the default), 1 = normally closed. It can only be changed while no cycle is running and the planner is empty; otherwise it fails with status 117 ("Setting refused: stop the job first") and keeps its value.
 
 ### Rules
 * At least one of X, Y or Z must be present (status 134 if not). A, B or C words are not allowed (status 135).

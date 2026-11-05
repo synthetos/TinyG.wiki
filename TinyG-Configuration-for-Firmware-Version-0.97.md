@@ -19,6 +19,20 @@ Coordinate-offset settings `g54x` through `g59c` must lie between −1e18 and +1
 
 Integer settings must fit their storage range as well as any narrower range documented for the setting. Eight-bit values are limited to 0–255 and sixteen-bit values to 0–65,535. Larger values are refused with status 110 before storage; they do not wrap into a smaller value. Boolean and mode settings usually have much smaller allowed ranges.
 
+### Changing settings while a job runs
+
+Settings that are saved to EEPROM can only be changed while the machine is idle. While anything is running, a write to such a setting is refused with status 117 ("Setting refused: stop the job first") before it takes effect. "Running" means any of these:
+
+* motion, homing, probing or jogging is in progress;
+* the machine is in a feedhold;
+* a command is queued that has not finished, including a lone G4 dwell.
+
+The refusal changes nothing: the setting keeps its previous value, both in use and in EEPROM, and the job continues. There is no alarm and no hold. It applies in JSON and in text mode, for single settings and for groups. A group such as `{"x":{"vm":700,"jm":50}}` is refused as a whole; none of its values are applied. The status report list (`$sr`) counts as a setting.
+
+Reading settings is always allowed, and so are the commands that are not settings: feedhold, resume, queue flush, job kill and reset, status and queue reports, alarm and clear, and the `rt` runtime controls. [G10](Gcode-Support) coordinate offsets are G-code, not settings: they are accepted during a job and saved once motion has ended.
+
+To change a saved setting, let the job finish, or stop it, and send the setting again.
+
 # Summary / Cheat Sheet
 Connect to the TinyG USB at 115,200 baud.
 To see a value enter `$cmd`. To set a value enter `$cmd=value`.
@@ -43,7 +57,7 @@ Setting | Description | Notes
 [$1ma](#1ma---map-motor-to-axis) | Motor mapping to axis | Configures the axis to which this motor is connected (for Cartesian machines) Typically: $1ma=0, $2ma=1, $3ma=2, $4ma=3 to map motors 1-4 to X,Y,Z,A, respectively. Build 449: 0-5 (X-C); larger values fail with status 110
 [$1sa](#1sa---step-angle-for-the-motor) | Step angle | Motor parameter indicating the angle traveled per whole step. Typical setting is $1sa=1.8 for 1.8 degrees per step (200 steps per revolution)
 [$1tr](#1tr---travel-per-revolution) | Travel per revolution | How far the mapped axis moves per motor revolution. E.g 2.54mm for a 10 TPI screw axis
-[$1mi](#1mi---microsteps) | Microsteps | Microsteps per whole step. Only 1, 2, 4 and 8 are supported. Other nonzero values are refused with status 110; zero is refused with status 108. Cannot be changed while the steppers are busy (status 106)
+[$1mi](#1mi---microsteps) | Microsteps | Microsteps per whole step. Only 1, 2, 4 and 8 are supported. Other nonzero values are refused with status 110; zero is refused with status 108. Cannot be changed while a job runs (status 117)
 [$1po](#1po---polarity) | Polarity | Set polarity for proper movement of the axis. 0=clockwise rotation, 1=counterclockwise - although these are dependent on your motor wiring, and axis movement is dependent on the mechanical system.
 [$1pm](Power-Management) | Power management mode | 0=motor disabled, 1=motor always on, 2=motor on when in cycle, 3=motor on only when moving
 [$1pl](#1pm---power-management-mode) | Power level (ARM only) | 0.000=no power to steppers, 1.00=max power to steppers
@@ -198,9 +212,9 @@ _These rows exist in edge-0.97 build 449.01._
 
 Setting | Description | Notes
 --------|-------------|-------
-$spep | Spindle enable output polarity | 0=active low, 1=active high. 0 or 1 only (status 110). Refused with status 106 while the spindle is on or motion is queued or running. Saved to EEPROM
+$spep | Spindle enable output polarity | 0=active low, 1=active high. 0 or 1 only (status 110). Refused with status 117 while a job runs, and with status 106 while the spindle is on. Saved to EEPROM
 $spdp | Spindle direction output polarity | 0=clockwise is low, 1=clockwise is high. Same rules as $spep
-$prbp | Probe input polarity | 0=normally open, 1=normally closed. Refused with status 106 while a cycle is running or motion is queued. Saved to EEPROM
+$prbp | Probe input polarity | 0=normally open, 1=normally closed. Refused with status 117 while a job runs. Saved to EEPROM
 $os | Optional stop | 0=M1 does nothing, 1=M1 is a program stop like M0. 0 or 1 only. Defaults to 0 at power up; not saved
 $pwr1 ... $pwr4 | Motor power state | Read-only. 1 if the motor driver is currently enabled, 0 if not. `{pwr:n}` returns all four. TinyG v8 has 4 motors, so there is no $pwr5 or $pwr6
 $fstk | Free stack | Read-only diagnostic. Lowest number of unused stack bytes seen so far
@@ -277,7 +291,7 @@ TinyG microsteps are set in firmware, not as hardware jumpers as on some other s
 $3mi=8        Set 1/8 microsteps for motor 3
 </pre>
 
-Only 1, 2, 4 and 8 are accepted. Zero is refused with status 108 (value below minimum); any other integer is refused with status 110 (value out of range). A refusal leaves the previous microstep setting, motor scaling and driver pins unchanged. This restriction also applies when using external drivers through the breakout headers; match the external driver to a supported setting. Changes while the steppers are busy are refused with status 106.
+Only 1, 2, 4 and 8 are accepted. Zero is refused with status 108 (value below minimum); any other integer is refused with status 110 (value out of range). A refusal leaves the previous microstep setting, motor scaling and driver pins unchanged. This restriction also applies when using external drivers through the breakout headers; match the external driver to a supported setting. Changes while a job runs are refused with status 117 (see [Changing settings while a job runs](#changing-settings-while-a-job-runs)).
 
 _Note about Microsteps: It is a misconception that higher microstep values are better - beyond a certain point they are a detriment to performance. In a typical setup the total power delivered to the motor (and hence torque) will go down as you increase the microsteps, especially at higher speeds. Also, using microsteps to set the finest machine resolution is source of error as the shaft angle isn't necessarily going to be at the theoretical point. Don't just assume that 1/8 microstepping is the right setting for your application. Try out different settings to balance smoothness and power._
 

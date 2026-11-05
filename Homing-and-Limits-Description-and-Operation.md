@@ -81,7 +81,7 @@ _Changed in edge-0.97 build 449: a limit switch puts the machine in ALARM with s
 
 ### Switch Configuration
 
-Change `$st` and the per-input switch modes (`$xsn`, `$xsx`, and their Y, Z and A equivalents) only after the cycle has ended and queued and running work has drained. A change during motion, a dwell, or a held cycle is refused with status 106 (command not accepted). Even a write of the existing value is refused while busy. A refused write keeps the old configuration and does not reinitialize the switch inputs. Invalid mode values return status 110.
+Change `$st` and the per-input switch modes (`$xsn`, `$xsx`, and their Y, Z and A equivalents) only after the cycle has ended and queued and running work has drained. A change during motion, a dwell, or a held cycle is refused with status 117 ("Setting refused: stop the job first"; see [changing settings while a job runs](TinyG-Configuration-for-Firmware-Version-0.97#changing-settings-while-a-job-runs)). Even a write of the existing value is refused while busy. A refused write keeps the old configuration and does not reinitialize the switch inputs. Invalid mode values return status 110.
 It is mandatory that the switch configuration settings match the physical switch configuration otherwise homing simply won't work. In the case of NC switches the entire machine may be rendered inoperative if these settings are not in alignment.
 
 The following switch settings are supported:
