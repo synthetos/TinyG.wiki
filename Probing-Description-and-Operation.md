@@ -26,7 +26,7 @@ When the probe move ends TinyG sends a report as a top-level object (not inside 
 {"prb":{"e":1,"x":10.000,"y":20.000,"z":-3.512,"a":0.000,"b":0.000,"c":0.000}}
 </pre>
 * `e` is 1 if the probe tripped during the move and 0 if it did not.
-* `x` ... `c` are the work coordinates where the machine stopped, in the current units (G20/G21), with 3 decimals. A value that is not a finite number is sent as `null`.
+* `x` ... `c` are the machine coordinates (G53: not shifted by G54-G59, G92 or the tool length offset) where the machine stopped, in millimetres (degrees for A, B and C) whatever G20 or G21 is active, with 3 decimals, as g2core reports them. A value that is not a finite number is sent as `null`. To get the work position, subtract the active offsets, or read `posx` ... `posz` after the probe.
 * The report follows the `$js` setting (relaxed or strict JSON). The same values can be read later with `{prb:n}`.
 
 ### Failures
