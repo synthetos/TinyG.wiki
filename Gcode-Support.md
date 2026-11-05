@@ -32,8 +32,8 @@ G19 | | Select YZ plane |
 G28.4 | _axes_ | Homing cycle without setting position | Build 449. Runs the G28.2 homing sequence but does not set the machine position at the end
 [G38.2](Probing-Description-and-Operation) | _axes_, F | Straight probe | Build 449. Probe toward the X, Y and/or Z point until the probe input trips. G38.3-G38.5 are not supported
 [G40](#g40-g41-g42-cutter-radius-compensation-not-supported) | | Cancel cutter radius compensation | Accepted and ignored (cutter compensation is not supported)
-G43.1 | _axes_ | Set tool length offset | Build 449. Axis words set the tool offset; they do not cause a move
-G49 | | Cancel tool length offset | Build 449
+[G43.1](#g431-g49-tool-length-offset) | _axes_ | Set tool length offset | Build 450 (edge-next). Axis words set the tool offset; they do not cause a move
+[G49](#g431-g49-tool-length-offset) | | Cancel tool length offset | Build 450 (edge-next)
 [G30](#g28-g281-g30-g301-go-to-predefined-position) | _axes_ | Go to G30.1 position | Optional axes specify an intermediate point
 [G30.1](#g28-g281-g30-g301-go-to-predefined-position) | | Set position for G30 | The current machine position is recorded (No parameters are provided)
 G53 | | Select absolute coordinates | Non-Modal: Applies only to current block
@@ -176,7 +176,18 @@ This is deliberate, for edge-next (build 450) and later on the ATxmega192A3:
 - The xmega has no floating-point hardware and dense files already limit the board by how many lines per second it can plan. Compensation would add float work to every line and lower that rate.
 - Without compensation a tool table needs only lengths; tool diameter has no use in the firmware.
 
-Tool length is supported: G43.1 sets the tool length offset directly from axis words (e.g. `G43.1 Z12.5`) and G49 cancels it. G43 with an H word (offset from a tool table) is not supported; a host can send G43.1 with the length from its own tool library instead.
+Tool length is supported: G43.1 sets the tool length offset directly from axis words (e.g. `G43.1 Z12.5`) and G49 cancels it. G43 with an H word (offset from a tool table) is not supported; a host can send G43.1 with the length from its own tool library instead. See [G43.1, G49 Tool Length Offset](#g431-g49-tool-length-offset).
+
+## G43.1, G49 Tool Length Offset
+_Build 450 (edge-next) is the first release where tool length offset works as described here. Build 449 (edge-0.97) accepted G43.1 and G49, but applied the offset with the opposite sign, also shifted G91 incremental moves, and ignored the rest of the line after G43.1 or G49. Do not rely on tool length offset before build 450._
+
+- G43.1 sets the offset from its axis words, in the current units, and moves nothing. Any axis can carry an offset, not only Z.
+- A positive offset moves the controlled point away from the work by that amount, as for a longer tool. With Z at 0, `G43.1 Z10` makes Z read -10, and a following `G0 Z0` raises the spindle 10 mm.
+- A new G43.1 replaces the offset; it does not add to it. Changing from `G43.1 Z5` to `G43.1 Z7` and moving to the same Z moves 2 mm.
+- The offset applies to absolute moves in work coordinates. G91 incremental distances are not shifted, and G53 moves are in machine coordinates without the offset.
+- G49 cancels the offset; the next move goes to the position without it.
+- The offset stays active through M2 and M30, as in RS274NGC. A reset clears it.
+- G43.1 and G49 on the same line are a modal group conflict (status 133). Other codes on a G43.1 or G49 line still run, but the axis words on a G43.1 line belong to the offset, so that line makes no move even in G0 or G1 mode.
 
 ## G61, G61.1, G64 Path Control Modes
 TinyG supports exact path mode (G61) and exact stop mode (G61.1). G64 is recognized, but is treated as exact path mode. In exact stop mode motion will stop between each Gcode block. In exact path mode the exact path is followed (i.e. corners are not rounded). The velocity at the points joining 2 blocks is controlled to keep the change in direction between the blocks within centripetal acceleration limit set by $JA. Please see [here](https://github.com/synthetos/TinyG/wiki/Configuration#xjd---junction-deviation) for an explanation.
@@ -193,6 +204,7 @@ program END (M2, M30) performs the following actions:
 * Motion mode is canceled like G80 (not set to G1)
 * Coolant is turned off (like M9)
 * Default INCHES or MM units mode is restored ($gun)
+* The tool length offset (G43.1) is **not** canceled; it stays active until G49 or a reset
 
 _Build 449: M2/M30 does **not** restore the units mode (G20/G21 stays as it was), and does not change the arc IJK mode (G90.1/G91.1) or the path control mode (G61/G61.1/G64). The distance mode is set to the `$gdi` default rather than always G90. The spindle and coolant outputs are turned off when the M2/M30 is reached in the queue. A line that contains only M2 or M30 also clears an ALARM; see [Alarms](TinyG-Alarms)._
 
