@@ -3,6 +3,8 @@
 ## Overview
 Status reports are a way to query the internal state of the machine (technically, the "dynamic Gcode model"). Status reports are for keeping a running tally of position and velocity for DRO displays or progress drawing, for knowing when the machine is running or complete, the current units mode or coordinate system, and other things like that.
 
+On a status query, a running `G4` dwell reports `stat:5` (Run), including a dwell with no axis movement or following move. The planner can release the dwell's slot while its timer is still running, so `qr` may already show all planner slots free. `qr` reports free queue slots, not completion; check `stat` as well. A held dwell reports Hold, and an executed `M0` or enabled `M1` remains Stop even when later commands are queued. Queued spindle and coolant commands do not make earlier work complete. An `M2` or `M30` queued after a dwell takes effect after the dwell finishes.
+
 There are 2 ways to get a status report - to request one from the command line "On-Demand Status Reports", or they can be generated automatically.
 
 ### On-Demand Status Reports

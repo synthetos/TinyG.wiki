@@ -1,6 +1,8 @@
 ## Status Reports
 Status reports provide a view of what's going on in the controller. They report "dynamic gcode model" state. In plain English, they tell you where you are (position), if the machine is moving, how fast, what it's doing, when a move is done, and other stuff as well. They can be returned on-demand, or can be automatically generated during movement so you can see move progress. They are delivered in JSON so the UI can use it, or can be delivered in plain text for a command-line user.  
 
+On a status query, a running `G4` dwell reports `stat:5` (Run), including a dwell with no axis movement or following move. The planner can release the dwell's slot while its timer is still running, so `qr` may already show all planner slots free. `qr` reports free queue slots, not completion; check `stat` as well. A held dwell reports Hold, and an executed `M0` or enabled `M1` remains Stop even when later commands are queued. Queued spindle and coolant commands do not make earlier work complete. An `M2` or `M30` queued after a dwell takes effect after the dwell finishes.
+
 The following variables can be reported in a status report
 
 Request | Response | Description
