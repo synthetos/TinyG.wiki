@@ -16,6 +16,7 @@
 1. [ ] [TinyG Command Line](TinyG-Command-Line)
 1. [ ] [TinyG JSON](JSON-Operation)
 1. [ ] [How TinyG Keeps Real Time](How-TinyG-Keeps-Real-Time)
+1. [ ] [Jogging from a Host](Jogging-from-a-Host)
 1. [ ] [Gcode Support](Gcode-Support)
 1. [ ] [Homing and Limits](Homing-and-Limits-Description-and-Operation)
 1. [ ] [Inch and MM Units](Inch-and-Millimeter-Units-Mode)
