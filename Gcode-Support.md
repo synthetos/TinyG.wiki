@@ -15,8 +15,8 @@ Gcode | Parameters | Command | Description
 ------|------------|---------|-------------
 G0 | _axes_ | Straight traverse | Traverse at maximum velocity. At least one axis must be present. _Build 449: a G0 with no axis words is accepted and only sets the motion mode._
 G1 | _axes_, F | Straight feed | Feed at feed rate F. At least one axis must be present. _Build 449: a G1 with no axis words is accepted and only sets the motion mode._
-G2 | _axes_, F, I,J,K or R | Clockwise arc feed | Arc at feed rate F. Offset mode IJK or radius mode R
-G3 | _axes_, F, I,J,K or R | Counter clockwise arc feed | Arc at feed rate F. Offset mode IJK or radius mode R
+G2 | _axes_, F, I,J,K or R | Clockwise arc feed | Arc at feed rate F. Offset mode IJK or radius mode R. In offset mode at least one offset in the selected plane is required (both with G90.1); an arc with no offsets, or with a centre at the start point, is refused with error 157 and nothing moves (as in LinuxCNC)
+G3 | _axes_, F, I,J,K or R | Counter clockwise arc feed | Arc at feed rate F. Offset mode IJK or radius mode R. Offsets as for G2
 G4 | P | Dwell | Pause for P seconds
 [G10 L2](#g10-set-parameters-offsets) | _axes_, P | Set offset parameters | P selects coordinate system 1-6
 [G10 L20](#g10-set-parameters-offsets) | _axes_, P | Set offsets from current position | Build 449. Sets the offsets so that the current position becomes the given axis values
