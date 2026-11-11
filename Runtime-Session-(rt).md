@@ -1,5 +1,26 @@
 The runtime session family `rt` holds state that belongs to the current host session only: an idle heartbeat, a quiescence token, a report of why the move running now is slower than its F, and pushed feed-limit summaries. Everything in it lives in RAM, is off or empty after every reset (including `^X`), and is never written to EEPROM. It is JSON only: there is no `$rt...` text form. Firmware without it answers `{rt:null}` with status 100 (unrecognized name), which is how a host checks for it.
 
+## Why this exists
+
+These are tools for host software (senders, UIs) and for the people writing it:
+
+* **Heartbeat (`hb`): is the board still there?** While a job runs, replies and status reports show the board is alive. When it is idle the link goes silent, and a host cannot tell a quiet board from an unplugged cable or a reset without polling. Polling has its own cost: every query is a line the board must parse and answer, and a query that crosses a settings write or a job start can collide with it. With `hb` set, the board itself says "still here, idle, this is my state" every N seconds, and only while nothing else is happening.
+* **Quiescence token (`qt`): did anything run while I was away?** After a host crash, a browser tab reload or a cable glitch, a reconnecting host does not know whether the board executed something in the meantime. It installs a random token while the machine is idle; any G-code admitted, any setting changed, a job kill or a flush clears it. Reading the same token back proves nothing happened, so the host can safely resume its view of the machine instead of guessing.
+* **Feed-limit report and push (`flk`..`flf`, `fi`, `fs`, `fl`): why is this job slower than its feeds?** A job with F2000 that runs at 400 mm/min is usually not a fault: corners, short CAM segments, an axis speed limit or exact-stop mode keep the planner below F. The board knows which, because it planned every move. These leaves and frames hand that knowledge to the host: the current move's limit, and over a job the cutting time lost to each cause. A UI can then tell the operator "slow because of short segments" instead of "slow".
+* **Job flag and supply gaps (`job`, `fg`): is the machine or the host the bottleneck?** When the machine runs out of work mid-job, the cause can be the sender not keeping up (USB, a busy PC, a slow G-code stream) rather than the motion planner. With the job flag set, the board counts those starved moments and says whether input was waiting on the board or never arrived, so a host can show "the sender did not keep up" rather than blaming the machine.
+
+All of it is optional and off after a reset; a host that never sends `rt` gets exactly the classic behaviour.
+
+## What it costs the processor
+
+TinyG runs on an 8-bit ATxmega192 with no floating-point unit. The motion planner has always used software floating point, and step generation runs from interrupts; that is where the processor's time goes. The `rt` family is built to add as little as possible to that:
+
+* **Parsing:** `rt` lines go through the same JSON parser as every other command, and a host sends them rarely (at connect, job start and job end), not per G-code line.
+* **Heartbeat:** sent only while the machine is idle and the link is quiet, so it never competes with a job.
+* **Feed-limit accounting, when off (the default):** one flag test per segment.
+* **When on:** per segment (about 5 ms of motion) one comparison and one multiplication, the rest integer additions; each move is classified once when it starts. Totals are folded every ~250 ms with integer arithmetic. Summaries are formatted only when the output buffer is empty, using integer formatting only (the distance is printed as whole mm and three digits). Measured cost: about 2% of throughput on very dense G-code that keeps the planner fully busy, nothing noticeable otherwise.
+* **Memory:** RAM only, never written to EEPROM.
+
 ## Commands
 
 Command | Effect
