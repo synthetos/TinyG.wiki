@@ -11,6 +11,8 @@ Command | Effect
 `{rt:{flk:null,flm:null,flp:null,flf:null}}` | Read the feed-limit report alone (any subset of the four).
 `{rt:{fi:N}}` | Push [feed-limit lines](#feed-limit-push) with a summary every N seconds while a job runs, N = 1 to 60 (larger is clamped; the reply shows the value applied). `{rt:{fi:0}}` stops.
 `{rt:{fs:null}}` | Push a summary now; the reply value is the `q` it will carry, null if accounting was never turned on.
+`{rt:{job:1}}` / `{rt:{job:0}}` | The host's [job flag](#supply-gaps): 1 while it streams a job and has more motion to send, 0 after its last motion line and before its own deliberate stops. `{rt:{job:null}}` reads it.
+`{rt:{fg:1}}` / `{rt:{fg:0}}` | Opt in to (or out of) the [gap frame](#gap-frame) that follows every summary. `{rt:{fg:null}}` reads it.
 
 Rules, all checked before anything changes:
 
@@ -70,7 +72,7 @@ Bit | Name | Meaning
 4 | exact stop | G61 exact stop: the move starts and ends at rest.
 8 | short | The move is too short to reach its cruise speed between its entry and exit.
 16 | single segment | The move is so short it runs as one segment.
-32 | | Reserved.
+32 | command | A queued command next to the move (S, M3-M5, M7-M9 and the like) makes it stop at that end.
 
 * All four leaves of one reply describe the same move: the report is taken once per line.
 * A tag means the constraint took part in planning the move, not that it limits every instant of it. An absent tag is not proof that the constraint was absent: in particular a move queued just as the move before it finished may get no corner tag.
@@ -83,14 +85,14 @@ With `fi` set the board pushes two kinds of line on its own. Like the heartbeat 
 
 **Summary** every `fi` seconds while a cycle runs, and once more after the cycle has finished and every move has played out:
 
-    {"fs":{"v":1,"e":1,"q":3,"c":[1200,830,0,410,25,960],"ct":5230,"cd":80.000}}
+    {"fs":{"v":2,"e":1,"q":3,"c":[1200,830,0,410,25,960,0],"ct":5230,"cd":80.000}}
 
 Field | Meaning
 ------|--------
-`v` | Format version (1).
+`v` | Format version (2).
 `e` | Window: counts up each time accounting is turned on; 0 after a reset.
 `q` | Summary number in this window, from 1. A gap means a summary could not be sent; nothing is lost, because the totals are cumulative.
-`c` | Milliseconds below F per cause, in the order axis cap, corner, exact stop, short, single segment, other. "Other" is time below F with no tag: normal start and stop ramps, the end of the queued path, slowing for a later corner. A moment can count under several causes, so the six can add up to more than `ct`.
+`c` | Milliseconds below F per cause, in the order axis cap, corner, exact stop, short, single segment, other, command. "Other" is time below F with no tag: normal start and stop ramps, the end of the queued path, slowing for a later corner. "Command" is time below F of moves that stop at a queued command. A moment can count under several causes, so the seven can add up to more than `ct`.
 `ct` | Cutting time in milliseconds: the scheduled time of every finished G94 feed segment of the linear axes (X, Y, Z).
 `cd` | Cutting distance in mm (always mm, also under G20), commanded along the path. An estimate, not measured travel.
 `x` | Present (`1`) only when the totals of this window are known to be short; see below.
@@ -102,7 +104,7 @@ All values are totals since `fi` was turned on (the window). A host gets per-int
     {"fl":{"k":1,"m":2,"p":61,"n":20}}
     {"fl":{"k":0,"m":0,"p":null,"n":null}}
 
-`k`, `m` and `p` are as `flk`, `flm` and `flp` [above](#feed-limit-report); `m` includes the short and single-segment tags. `n` is the line number of the move executing (null when no move runs).
+`k`, `m` and `p` are as `flk`, `flm` and `flp` [above](#feed-limit-report); `m` includes the short and single-segment tags. `n` is the line number of the move executing (null when no move runs). While a [supply gap](#supply-gaps) is open the frame adds `"g":1` (input is on the board but not yet run) or `"g":2` (no complete input is known: the host did not send in time), and `n` is the last line run.
 
 Rules:
 
@@ -111,3 +113,28 @@ Rules:
 * `x:1`: if the board's main loop is held up long enough for its internal counters to wrap (about 24 hours of cutting without a chance to fold them, e.g. output stalled by flow control during a very long move), every later summary of that window carries `"x":1` and its totals are short. Treat them as invalid until a new window.
 * The millisecond totals wrap after 2^32 ms (49.7 days of cutting); `cd` after 2^32 mm.
 * The counting costs nothing measurable while off. While on, it uses some processor time in the step generation, about 2% of throughput on very dense G-code that keeps the planner fully busy, and nothing noticeable otherwise.
+
+## Supply gaps
+
+With accounting on and the host's job flag set, the board counts the time it ran out of work: a stop after motion began in this job where nothing is stepping, dwelling, prepared or runnable, outside a feedhold, M0/M1, alarm, flush, job kill or program end. Two classes:
+
+* **Input pending** (`g` 1): input has reached the board but has not run yet (unread serial data, a buffered line, an arc still being generated).
+* **No input** (`g` 2): no complete line is known; the host did not send in time.
+
+The host sets `{rt:{job:1}}` when it starts streaming and `{rt:{job:0}}` after its last motion line, so the normal stop at the end of a job, and any stop the host makes on purpose, are not counted. A reset, `%`, a job kill and program end clear the flag; a feedhold does not.
+
+## Gap frame
+
+With `{rt:{fg:1}}`, every summary is followed by a gap frame with the same `e` and `q`:
+
+    {"fg":{"e":1,"q":3,"g":[120,840,3],"b":[[2,410],[0,0],[1,90]]}}
+
+Field | Meaning
+------|--------
+`g` | Supply-gap time in ms with input pending, with no input, and the number of gaps (an open gap's running time included).
+`b` | Per command class (spindle and S, coolant, other): the number of motion breaks at command boundaries and the ms below F of the moves those commands affect.
+`x` | Present (`1`) only if one of these counters wrapped.
+
+The gap frame is opt-in because a host that does not know it would see an unexpected line. It is off after a reset; opening a new `fi` window does not turn it off.
+
+Hosts should ignore unknown keys in `fl`, `fs` and `fg`: new keys may be added; existing keys keep their meaning, and `c` keeps its order.

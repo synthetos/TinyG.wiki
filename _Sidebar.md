@@ -22,6 +22,7 @@
 1. [ ] [Coordinate Systems](Coordinate-Systems)
 1. [ ] [Status Codes](TinyG-Status-Codes)
 1. [ ] [Status Reports](TinyG-Status-Reports)
+1. [ ] [Runtime Session (rt)](Runtime-Session-(rt))
 1. [ ] [Power Management](Power-Management)
 1. [ ] [Feedhold and Resume](TinyG-Feedhold-and-Resume)
 1. [ ] [Licensing](TinyG-Licensing)
