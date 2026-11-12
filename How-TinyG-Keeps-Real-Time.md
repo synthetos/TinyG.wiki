@@ -48,4 +48,4 @@ The design has limits, and they show up as speed, not as errors:
 - **The host must keep the queue fed.** If lines arrive too slowly, the planner runs out of moves and the machine stops between them. Line mode (`$rxm=1`) is the recommended way to stream; see [Sending Data to TinyG using RX Packet Mode](Sending-Data-to-TinyG-using-RX-Packet-Mode).
 - **The step rate has a ceiling.** The step generator's 50 kHz clock limits how fast any motor can step; the planner keeps moves below it.
 
-For the code itself, see [Introduction to the TinyG Code Base](Introduction-to-the-TinyG-Code-Base).
+For where the processor's time goes and which XMEGA hardware features could help, see [XMEGA performance and peripherals](XMEGA-Performance-and-Peripherals). For the code itself, see [Introduction to the TinyG Code Base](Introduction-to-the-TinyG-Code-Base).
