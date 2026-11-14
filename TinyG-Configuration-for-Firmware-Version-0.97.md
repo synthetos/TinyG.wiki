@@ -29,6 +29,8 @@ Settings that are saved to EEPROM can only be changed while the machine is idle.
 
 The refusal changes nothing: the setting keeps its previous value, both in use and in EEPROM, and the job continues. There is no alarm and no hold. It applies in JSON and in text mode, for single settings and for groups. A group such as `{"x":{"vm":700,"jm":50}}` is refused as a whole; none of its values are applied. The status report list (`$sr`) counts as a setting.
 
+The [feed override](Feed-Override) values `mfo`, `mfoe` and `m48e` are not saved to EEPROM and can be changed while a job runs.
+
 Reading settings is always allowed, and so are the commands that are not settings: feedhold, resume, queue flush, job kill and reset, status and queue reports, alarm and clear, and the `rt` runtime controls. [G10](Gcode-Support) coordinate offsets are G-code, not settings: they are accepted during a job and saved once motion has ended.
 
 To change a saved setting, let the job finish, or stop it, and send the setting again.

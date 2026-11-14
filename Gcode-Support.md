@@ -58,7 +58,7 @@ G92.3 | | Resume origin offsets |
 G93 | | Set inverse feedrate mode |
 G94 | | Cancel inverse feedrate mode |
 
-_Build 449: any other G code, including G95, is rejected with status 131. M48, M49, M50 and M51 are rejected with status 132, and any other unlisted M code also returns 132._
+_Build 449: any other G code, including G95, is rejected with status 131. M51 is rejected with status 132, and any other unlisted M code also returns 132._
 
 _Build 449 (E150): a code with a decimal point runs only if it is one of the listed sub-codes (G28.1-G28.4, G30.1, G38.2, G43.1, G61.1, G90.1, G91.1, G92.1-G92.3, M201.3), written with exactly one significant decimal digit (`G92.10` is G92.1; `G92.19`, `G28.01` are not). Any other dotted code is rejected (131 for G, 132 for M) instead of running as its whole number: earlier builds ran `G59.1`-`G59.3` as G59, `M3.1` as M3 and `M30.1` as M30. A G or M number written with an exponent is also rejected._
 
@@ -78,6 +78,9 @@ M6 | | Change tool | No operation at this time. _Build 449: when reached in the 
 M7 | | Mist coolant on | Note that mist and flood share the same Coolant ON/OFF pin
 M8 | | Flood coolant on | Note that mist and flood share the same Coolant ON/OFF pin
 M9 | | All coolant off | Note that mist and flood share the same Coolant ON/OFF pin
+[M48](Feed-Override#permission-operator-and-program) | | Enable feed override | Program permission for [feed override](Feed-Override); executes in queue order
+[M49](Feed-Override#permission-operator-and-program) | | Disable feed override | The operator switches cannot override it
+[M50](Feed-Override#permission-operator-and-program) | P | Feed override enable | `M50` or `M50 P1` enables, `M50 P0` disables; other P values fail with status 161
 [M114](#m114-get-current-position) | | Get current position | Report the current coordinates
 [M115](#m115-get-firmware-version-and-capabilities) | | Get Firmware | Report the current firmware, version and capabilities
 [M201.3](#m2013-set-jerk) | _axes_ | Set axes jerk | Set transient axis jerk rate 

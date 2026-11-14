@@ -28,6 +28,7 @@
 1. [ ] [Runtime Session (rt)](Runtime-Session-(rt))
 1. [ ] [Power Management](Power-Management)
 1. [ ] [Feedhold and Resume](TinyG-Feedhold-and-Resume)
+1. [ ] [Feed Override](Feed-Override)
 1. [ ] [Licensing](TinyG-Licensing)
 1. [ ] [TinyG v8 Data Sheet](Data-Sheets)
 
