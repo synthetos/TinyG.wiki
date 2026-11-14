@@ -219,7 +219,7 @@ $os | Optional stop | 0=M1 does nothing, 1=M1 is a program stop like M0. 0 or 1 
 $pwr1 ... $pwr4 | Motor power state | Read-only. 1 if the motor driver is currently enabled, 0 if not. `{pwr:n}` returns all four. TinyG v8 has 4 motors, so there is no $pwr5 or $pwr6
 $fstk | Free stack | Read-only diagnostic. Lowest number of unused stack bytes seen so far
 $adc3 | ADC input 3 | Read-only. Raw signed 12-bit reading of ADC B input 3 (port B pin 3), referenced to VCC/1.6. M105 reports the same input
-$spph, $spde, $coph | Reserved | Reserved for spindle and coolant pause-on-hold. Reading or setting them fails with status 17 (function is stubbed)
+$spph, $spde, $coph | Not present | Not present (status 100). A feedhold stops motion only: spindle and coolant keep running. A saved value from an earlier build is dropped by the settings migration at first boot; every other setting is kept
 <br>
 <br>
 # Settings Details

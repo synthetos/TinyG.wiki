@@ -40,7 +40,7 @@ Because the pieces are queued back to back in the same direction, the planner bl
 
 The reported position after the stop matches where the motors actually stopped.
 
-Note: with spindle pause on feedhold enabled (`$spph=1`, the default on 450.04), a spindle that is running stops when the hold completes. Jogging is normally done with the spindle off.
+Note: a feedhold stops motion only, so a running spindle stays on through the stop. Jogging is normally done with the spindle off.
 
 ## A handwheel (MPG)
 

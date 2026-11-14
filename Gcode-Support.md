@@ -72,7 +72,7 @@ M60 | | Program stop | Same as M0
 M3 | S | Spindle on - CW | S is speed in RPM
 M4 | S | Spindle on - CCW | S is speed in RPM
 
-_Build 449, spindle and coolant: M3, M4, M5, S, M6 and M7/M8/M9 are queued in the planner with the moves, and the planner brings motion to a stop at each of them (they are not executed on the fly). M3/M4 do not wait for the spindle to reach speed; add a dwell (e.g. `G4 P2`) after M3/M4 if needed (the `$spde` spindle dwell setting is reserved and not implemented). S is not range checked when it is programmed; when the spindle is on, S is clamped to `$p1csl`..`$p1csh` (`$p1wsl`..`$p1wsh` for M4) and the clamped value replaces the programmed S. See [PWM output](TinyG-Configuration-for-Firmware-Version-0.97#pwm-group-pulse-width-modulation)._
+_Build 449, spindle and coolant: M3, M4, M5, S, M6 and M7/M8/M9 are queued in the planner with the moves, and the planner brings motion to a stop at each of them (they are not executed on the fly). M3/M4 do not wait for the spindle to reach speed; add a dwell (e.g. `G4 P2`) after M3/M4 if needed (there is no spindle dwell setting). S is not range checked when it is programmed; when the spindle is on, S is clamped to `$p1csl`..`$p1csh` (`$p1wsl`..`$p1wsh` for M4) and the clamped value replaces the programmed S. See [PWM output](TinyG-Configuration-for-Firmware-Version-0.97#pwm-group-pulse-width-modulation)._
 M5 | | Spindle off |
 M6 | | Change tool | No operation at this time. _Build 449: when reached in the queue, M6 makes the tool selected by T the current tool (`tool`); nothing else happens._
 M7 | | Mist coolant on | Note that mist and flood share the same Coolant ON/OFF pin
