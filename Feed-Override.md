@@ -25,6 +25,8 @@ These values are never saved to EEPROM. Because of that they are accepted while 
 
 The reply to `{"mfo":0.5}` confirms that the request was accepted. The machine changes speed at the next point in the planned path where it can reach the new speed smoothly, within its acceleration and jerk limits; `mfc` changes to the new factor at that moment. If no remaining part of the queued path can take the change, the request waits until one can.
 
+In build 450.05 the factor takes effect only in the constant-speed part of a straight `G1` move that has more than about 0.17 s of constant speed left. Each new move starts at its programmed feed and `mfc` reads 1.0 until the factor is applied again part-way through that move. Arcs, rapids, inverse-time moves and short moves are not slowed, so on a job made of many short moves or arcs the override has little or no effect. On a single long straight move the change starts about 0.15 s after the request.
+
 The factor scales the programmed feed rate. Axis and motor speed limits, acceleration and jerk still apply, so 200% does not promise twice the speed; `mcp` reports when a limit capped it. Read `vel` in a status report for the actual speed.
 
 During a feedhold a new factor is accepted and used after resume. Changing the factor never resumes motion by itself.
