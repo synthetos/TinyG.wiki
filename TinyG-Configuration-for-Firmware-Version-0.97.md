@@ -27,7 +27,7 @@ Settings that are saved to EEPROM can only be changed while the machine is idle.
 * the machine is in a feedhold;
 * a command is queued that has not finished, including a lone G4 dwell.
 
-The refusal changes nothing: the setting keeps its previous value, both in use and in EEPROM, and the job continues. There is no alarm and no hold. It applies in JSON and in text mode, for single settings and for groups. A group such as `{"x":{"vm":700,"jm":50}}` is refused as a whole; none of its values are applied. The status report list (`$sr`) counts as a setting.
+The refusal changes nothing: the setting keeps its previous value, both in use and in EEPROM, and the job continues. There is no alarm and no hold. It applies in JSON and in text mode, for single settings and for groups. A group such as `{"x":{"vm":700,"jm":50}}` is refused as a whole; none of its values are applied. The same holds for a JSON line with several settings, such as `{"n":12345,"xvm":700}`: if any of them would be refused, the whole line is refused with status 117 and none of them is applied. The status report list (`$sr`) counts as a setting.
 
 The [feed override](Feed-Override) values `mfo`, `mfoe` and `m48e` are not saved to EEPROM and can be changed while a job runs.
 
