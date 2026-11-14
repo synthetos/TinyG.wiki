@@ -8,7 +8,8 @@ The idea: send short **relative** moves, keep only a few of them queued, and sto
 
 * **Use line mode** (`$rxm=1`). Every line gets one answer, so the host always knows how many lines the board has taken, and control commands are served first even while moves are queued. See [Sending Data to TinyG using RX Packet Mode](Sending-Data-to-TinyG-using-RX-Packet-Mode).
 * **Send one line at a time:** write the next line only after the previous one is answered. Realtime characters (`!`, `~`, `%`) are the exception; they are acted on at once.
-* **Read the modes you will change** (`{"unit":null}`, `{"dist":null}`) so you can put them back afterwards.
+* **Own the motion stream while jogging.** Start a jog only when no job is running or paused, and send nothing else that moves the machine or changes G-code modes until the jog has stopped and the modes are restored. If several clients share one connection (for example a pendant and a UI both talking through the same sender), the sender must let only one of them move the machine at a time. The firmware cannot tell them apart.
+* **Read the modes you will change** so you can put them back afterwards. A jog line changes more than the distance mode: `G91` sets relative distance, `G1` sets the motion mode, `F` sets the feed rate, and `G20`/`G21` the units. Read `{"dist":null}`, `{"momo":null}`, `{"feed":null}` and `{"unit":null}` first. If the feed rate mode may be inverse time (`G93`, `{"frmo":null}`), add `G94` to the jog lines and restore it too.
 * **Set the units on their own line** first (`G21`): a G20/G21 in the same block as an F word applies after F is read.
 
 ## A single jog step
@@ -18,7 +19,7 @@ A step is one relative move of the whole distance:
     G21
     G21 G91 G1 X10 F1000
 
-When the machine is at rest again, restore the distance mode (`G90`, and `G20` if the machine was in inches). The planner gives the step a normal acceleration and deceleration, so it is one smooth move.
+When the machine is at rest again, restore the modes you read before the jog (for example `G90`, `G0` or the previous `F`, and `G20` if the machine was in inches). The planner gives the step a normal acceleration and deceleration, so it is one smooth move.
 
 ## A held key or button
 
@@ -36,7 +37,7 @@ Because the pieces are queued back to back in the same direction, the planner bl
 2. Send `!` (feedhold). The machine decelerates along its path.
 3. Poll until the hold is complete (`hold` 6) or the machine is at rest.
 4. If anything is still held or queued, send `%` (queue flush). The remaining pieces are discarded.
-5. Poll until `hold` is 0 and `qr` is 32 (planner empty), then restore the modes (`G90`, and `G20` if needed).
+5. Poll until `hold` is 0 and `qr` is 32 (planner empty), then restore every mode you changed (distance, motion mode, feed rate, units).
 
 The reported position after the stop matches where the motors actually stopped.
 
