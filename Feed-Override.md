@@ -40,7 +40,27 @@ Three switches must all allow override:
 * `m48e` and `mfoe`, set by the host (the operator);
 * the program's own permission, set by G-code in queue order: `M48` enables, `M49` disables, `M50` (or `M50 P1`) enables and `M50 P0` disables. Other P values are refused with status 161.
 
-Writing `m48e` or `mfoe` to 1 cannot override an `M49` in the program. Changing permission keeps the requested factor. `M51` (spindle override) is not supported and returns status 132.
+Writing `m48e` or `mfoe` to 1 cannot override an `M49` in the program. Changing permission keeps the requested factor. `M48` and `M49` switch spindle override on and off as well; `M51` controls spindle override alone (see below).
+
+## Spindle speed override
+
+From build 450.06 the spindle speed can be overridden the same way, from 5% to 200%, with g2core's names.
+
+Token | Access | Meaning | Default
+------|--------|---------|--------
+`sso` | read/write | Requested spindle speed factor, 0.05 to 2.0 | 1.0
+`ssoe` | read/write | Operator spindle override enable, 0 or 1 | 1
+`ssc` | read only | Spindle factor currently in effect | 1.0
+`scp` | read only | 1 if the spindle speed range capped the result | 0
+`sse` | read only | Effective permission: 1 only if `m48e`, `ssoe` and the program all allow it | 1
+
+Like the feed values these are never saved, so they are accepted while a job runs; out-of-range values return status 110.
+
+* While the spindle is on (`M3` or `M4`) the output changes at once to `S` times the factor, limited to the configured spindle speed range (`p1csl`/`p1csh` for clockwise, `p1wsl`/`p1wsh` for counter-clockwise); `scp` reports when the range limited it. `sps` reads the resulting speed.
+* The factor never starts a stopped spindle. `M5`, an alarm, shutdown or a job kill turn the spindle off as usual, whatever the factor.
+* There is no change to motion planning: the factor only changes the spindle PWM output.
+* Program permission: `M48`/`M49` enable and disable both feed and spindle override; `M51` (or `M51 P1`) enables and `M51 P0` disables spindle override alone, following the [LinuxCNC M51 definition](https://www.linuxcnc.org/docs/html/gcode/m-code.html#mcode:m51). They execute in queue order. Other P values are refused with status 161.
+* A board reset, a job kill (^D) and program end (`M2`/`M30`) restore the factor to 1.0, `ssoe` to 1 and the program permission to enabled, like the feed values. A feedhold stops motion only, so the spindle keeps running at the overridden speed during a hold.
 
 ## Resets
 
@@ -64,4 +84,4 @@ The names, ranges and the "not saved" behaviour match g2core, so the same host c
 * TinyG keeps the program's permission (`M48`/`M49`/`M50`) separate from the operator switches, so an `M49` in the program cannot be undone from the host.
 * A change also retimes moves already in the planner, as described above.
 * Rapid override is not implemented: there is no `mto` control.
-* Spindle override is not implemented: there is no `ssoe` control, and the spindle factor stays at 1.0.
+* Spindle override uses the same names as g2core (`sso`, `ssoe`) and is on by default; `sse` and `scp` are TinyG additions.
