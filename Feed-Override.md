@@ -25,7 +25,9 @@ These values are never saved to EEPROM. Because of that they are accepted while 
 
 The reply to `{"mfo":0.5}` confirms that the request was accepted. The machine changes speed at the next point in the planned path where it can reach the new speed smoothly, within its acceleration and jerk limits; `mfc` changes to the new factor at that moment. If no remaining part of the queued path can take the change, the request waits until one can.
 
-In build 450.05 the factor takes effect only in the constant-speed part of a straight `G1` move that has more than about 0.17 s of constant speed left. Each new move starts at its programmed feed and `mfc` reads 1.0 until the factor is applied again part-way through that move. Arcs, rapids, inverse-time moves and short moves are not slowed, so on a job made of many short moves or arcs the override has little or no effect. On a single long straight move the change starts about 0.15 s after the request.
+The factor applies to feed moves: `G1`, `G2` and `G3` in units-per-minute mode (`G94`), long or short, including moves that are already queued in the planner. A change is blended into the queued path, so the whole remaining job runs as if every `F` word had been scaled by the factor. On a test machine running a 600 mm/min job, a change to 50% started slowing the axis about 0.4 s after the request and reached the new speed within about 0.8 s, with no overshoot. Rapids (`G0`), inverse-time moves (`G93`), homing, probing and jogging are not affected.
+
+Build 450.05 was more limited: there the factor took effect only in the constant-speed part of a long straight `G1` move, each new move restarted at its programmed feed, and arcs and short moves were not slowed. Update to 450.06 or later if you depend on override for jobs made of short moves or arcs.
 
 The factor scales the programmed feed rate. Axis and motor speed limits, acceleration and jerk still apply, so 200% does not promise twice the speed; `mcp` reports when a limit capped it. Read `vel` in a status report for the actual speed.
 
@@ -56,4 +58,10 @@ A host that wants to be told when the factor changes can enable events with `{"r
 
 ## Compared with g2core
 
-The names and the "not saved" behaviour match g2core. TinyG switches override on by default and keeps the program's permission (`M48`/`M49`/`M50`) separate from the operator switches. Spindle and rapid override are not implemented: there are no `mto` or `ssoe` controls, and the spindle factor stays at 1.0.
+The names, ranges and the "not saved" behaviour match g2core, so the same host commands work on both. Differences:
+
+* TinyG switches override on by default (`m48e` and `mfoe` are 1); on g2core the host turns them on first.
+* TinyG keeps the program's permission (`M48`/`M49`/`M50`) separate from the operator switches, so an `M49` in the program cannot be undone from the host.
+* A change also retimes moves already in the planner, as described above.
+* Rapid override is not implemented: there is no `mto` control.
+* Spindle override is not implemented: there is no `ssoe` control, and the spindle factor stays at 1.0.
