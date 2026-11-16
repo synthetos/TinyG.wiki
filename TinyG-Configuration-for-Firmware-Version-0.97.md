@@ -330,6 +330,8 @@ $zam=2      Inhibit the Z axis; $zam1 will restore standard operation
 
 _Build 449: X, Y and Z accept 0-2 and A, B, C accept 0-3; larger values fail with status 109._
 
+**Coordinate range.** Keep every axis position within about 8.4 million motor steps (2<sup>23</sup>) of zero: position × steps per unit, where steps per unit = 360 × `$Nmi` / (`$Nsa` × `$Ntr`). Positions are 32-bit floating point, and beyond that range a single motor step can no longer be represented, so a move can stop with an internal error ("step rate exceeds DDA") that needs a reset. Linear axes never get near it (about 6.5 m at 1280 steps/mm, about 105 m at 80 steps/mm). A rotary axis that keeps turning one way can: at 44 steps per degree the limit is about 520 revolutions. On long rotary jobs, bring the machine position back near zero now and then with `G28.3`, for example `G28.3 A0` when the axis is at a whole number of turns. `G92` does not help: it shifts work coordinates, not the machine position.
+
 ### $xVM - Velocity Maximum
 
 The velocity limit must be finite and at least 0.00001 mm/min for linear axes or 0.00001 degrees/min for rotary axes. The minimum is checked after converting linear values from inches. Smaller values, including zero and negative values, are refused with status 108 (value below minimum); conversion overflow is refused with status 110 (value out of range). A refused write leaves the previous setting unchanged. To disable an axis, use its axis-mode setting, such as `$xam=0`, rather than a zero velocity limit.
